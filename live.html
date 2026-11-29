@@ -2651,6 +2651,15 @@ function setBandHtml(el, html, opts){
 function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
   if(!rows.length)return '<div style="display:flex;align-items:center;justify-content:center;flex:1;font-family:var(--ff);font-size:clamp(18px,2.5vw,32px);letter-spacing:2px;color:var(--ink3)">AUCUN CLASSEMENT</div>';
   var lead=rows[0]||null;
+  // ★ RETARD AU 1er (demande chef) : chaque équipe affiche son « − X reps » de retard sur le
+  //   1er de SON groupe de classement (catégorie hôte, ou sa catégorie si c'est un invité),
+  //   qu'elle soit en course OU terminée. Le 1er de chaque groupe n'a rien.
+  //   On mémorise ici le leader + son rang d'apparition pour chaque groupe.
+  var _grpLead={}, _grpFirstIdx={};
+  rows.forEach(function(r,idx){
+    var k=r._catGroup||'__main__';
+    if(!(k in _grpLead)){ _grpLead[k]=r; _grpFirstIdx[k]=idx; }
+  });
   return rows.map(function(e,i){
     var sc=e.sc||{},val=!!e.ok;
     // ★ Séparateur de catégorie : affiché au 1er de chaque groupe SI le heat mélange plusieurs catégories
@@ -2865,39 +2874,20 @@ function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
         }
       }
     }
+    // ★ Référence = le 1er de SON groupe de classement (pas rows[0] global), pour que les
+    //   invités d'une autre catégorie se comparent au bon leader.
+    var _grpKey=e._catGroup||'__main__';
+    var lead=_grpLead[_grpKey]||rows[0]||e;
+    var _isGroupLeader=(i===(_grpFirstIdx[_grpKey]!=null?_grpFirstIdx[_grpKey]:0));
     var repLead=liveReps(lead.sc),repMe=liveReps(sc);
-    // Badge gap : LEADER pour le 1er, écart pour les autres
+    // Badge gap : rien pour le 1er du groupe, écart en reps pour les autres
     var repDiff=repLead-repMe;
     var repGap='',gapCls='lead';
-    if(i===0){
-      // ★ LEADER : afficher SON SCORE CHIFFRÉ en bout de ligne (demande chef) — le NOMBRE
-      //   de reps / cals / kg / distance selon le WOD, JAMAIS le mot « LEADER ». Pour tous
-      //   les WODs et tous les heats. Si score à 0, on n'affiche rien (pas de mot parasite).
-      var _sfL=String((w.scoreType||w.scoreFinale)||'').toLowerCase(), _jmL=String((w.judgeMode)||'').toLowerCase();
-      if(_sfL==='dist'){
-        var _ld=parseFloat((lead.sc&&(lead.sc.dist||lead.sc.distance||lead.sc.ergoVal))||0)||0;
-        var _duL='m';
-        try{
-          var _mvsL=(w.mouvements||[]);
-          var _dmL=_mvsL.filter(function(mm){return mm && !mm.ergoFree && mm.ergoUnit;})[0]
-                 || _mvsL.filter(function(mm){return mm && mm.ergoUnit && String(mm.ergoUnit).toLowerCase()!=='cal';})[0];
-          if(_dmL && _dmL.ergoUnit) _duL=_dmL.ergoUnit;
-        }catch(e){}
-        repGap=_ld>0?(_ld+' '+String(_duL).toUpperCase()):'';
-      } else if(_sfL==='cal'){
-        var _lc=parseFloat((lead.sc&&(lead.sc.dist||lead.sc.ergoVal||lead.sc.distance))||0)||0;
-        repGap=_lc>0?(_lc+' CAL'):'';
-      } else if(_jmL==='maxload'||_sfL==='load'){
-        var _lkg=parseFloat((lead.sc&&(lead.sc.clLoad!=null?lead.sc.clLoad:lead.sc.load))||0)||0;
-        repGap=_lkg>0?(_lkg+' KG'):'';
-      } else if(String((w.wodFormat)||'').toLowerCase()==='fortime'||_sfL==='time'){
-        var _lt=(lead.sc&&lead.sc.finalTime)||0;
-        repGap=_lt>0?fmt(_lt):'';
-      } else {
-        var _lr=liveReps(lead.sc)||0;
-        repGap=_lr>0?(_lr+' REPS'):'';
-      }
-      gapCls='lead';
+    if(_isGroupLeader){
+      // ★ 1er du groupe : AUCUN badge d'écart (son score chiffré est déjà affiché à droite,
+      //   et il est en haut, encadré vert → le mettre en évidence suffit). Demande chef :
+      //   « pas besoin d'afficher en tête car le classement est dynamique ».
+      repGap=''; gapCls='lead';
     } else {
       // Calculer le delta avec scoreVal (scores validés ou live)
       var leadVal = lead.ok ? scoreVal(lead.sc,w) : repLead;
@@ -3013,7 +3003,7 @@ function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
             var tbStr=tbs.map(function(t,i){return (tbs.length>1?'TB'+(i+1)+' ':'')+fmt(t);}).join(' · ');
             return '<div style="font-size:.55em;color:#FF8A00;font-family:var(--fm);font-weight:900;letter-spacing:.5px;margin-top:2px;line-height:1;text-shadow:0 0 8px rgba(255,138,0,.4)">🎯 '+tbStr+'</div>';
           })()
-          +((i>0&&repGap&&gapCls==='gap')?'<div class="gap-badge gap" style="font-size:1.18em;color:rgba(255,140,0,.98);font-family:var(--fm);text-align:right;font-weight:900;margin-top:3px;letter-spacing:.5px">'+repGap+'</div>':(i===0&&repGap?'<div class="gap-badge lead" style="font-size:1.05em;color:#4ADE80;font-family:var(--fm);text-align:right;font-weight:900;margin-top:3px;letter-spacing:.5px;text-shadow:0 0 8px rgba(74,222,128,.4)">'+repGap+'</div>':''))
+          +((repGap&&gapCls==='gap')?'<div class="gap-badge gap" style="font-size:1.18em;color:rgba(255,140,0,.98);font-family:var(--fm);text-align:right;font-weight:900;margin-top:3px;letter-spacing:.5px">'+repGap+'</div>':'')
         +'</div>'
       +'</div>'
       +chipsHtml
