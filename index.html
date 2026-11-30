@@ -1757,8 +1757,9 @@ function checkPassword(){
   </div>
   <div class="card" style="margin-bottom:14px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button onclick="sendMailAll()" style="padding:9px 18px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">📧 Envoyer à tous</button>
-      <button onclick="sendMailAllGeneral()" style="padding:9px 18px;background:linear-gradient(135deg,#1565C0,#1E88E5);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">📣 Mail d’info général</button>
+      <button onclick="sendMailAll()" style="padding:9px 18px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">📧 Gmail — envoyer à tous</button>
+      <button onclick="sendMailAllApp()" title="Ouvrir l’appli mail installée (Apple Mail, Outlook…)" style="padding:9px 14px;background:#EEF2F7;color:#475569;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">✉️ App mail</button>
+      <button onclick="copyMailAll()" title="Copier toutes les adresses (selon le filtre)" style="padding:9px 14px;background:#EEF2F7;color:#475569;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">📋 Copier les adresses</button>
       <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
         <select id="mail-center-slot-filter" onchange="renderMailCenter()" style="background:#F0F9FF;border:1px solid var(--brd2);border-radius:7px;color:var(--ink);padding:7px 10px;font-size:11px;outline:none;font-family:inherit">
           <option value="Tous">Tous créneaux</option><option value="Matin">Matin</option><option value="Après-Midi">Après-Midi</option><option value="Journée">Journée</option>
@@ -3859,7 +3860,7 @@ function toggleYoTimer(){
   YO_HIDDEN=!YO_HIDDEN;
   db.ref('system/yoTimerHidden').set(YO_HIDDEN);
   try{ renderSponsors(); }catch(e){}
-  toast&&toast(YO_HIDDEN?'YO-TIMER retiré du live':'YO-TIMER remis sur le live', YO_HIDDEN?'#E65100':'#16A34A');
+  toast&&toast(YO_HIDDEN?'Chrono officiel retiré du live':'Chrono officiel remis sur le live', YO_HIDDEN?'#E65100':'#16A34A');
 }
 function loadSponsors(){
   var db=getDb();
@@ -3960,7 +3961,7 @@ function renderSponsors(){
       return '<div style="background:#fff;border:1px solid '+(YO_HIDDEN?'rgba(220,38,38,.3)':'var(--brd2)')+';border-radius:12px;padding:10px;position:relative;box-shadow:0 4px 14px rgba(15,28,46,.12);opacity:'+(YO_HIDDEN?'.45':'1')+'">'
         +'<div style="position:absolute;top:6px;left:6px;background:#182b43;color:#7FB8E0;font-size:7px;font-weight:900;padding:2px 5px;border-radius:4px;letter-spacing:.5px;z-index:1">CHRONO OFFICIEL</div>'
         +'<div style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px">'
-        +'<img src="yotimer_.jpg" style="max-width:100%;max-height:100%;object-fit:contain">'
+        +'<img src="assets/boxcrew-logo.png" style="max-width:100%;max-height:100%;object-fit:contain">'
         +'</div>'
         +'<div style="display:flex;gap:4px;margin-top:8px;align-items:center;justify-content:center">'
         +(YO_HIDDEN
@@ -20782,6 +20783,46 @@ function openMailtoUrl(mailtoUrl){
   }
 }
 
+// ★ ENVOI GROUPÉ — helpers « zéro inscription ».
+//   Gmail web IGNORE le bcc d'un mailto: → le bouton « envoyer à tous » s'ouvrait vide.
+//   On ouvre donc directement la fenêtre de rédaction Gmail, qui elle gère le bcc.
+function _gmailComposeUrl(bccEmails, subject, body){
+  return 'https://mail.google.com/mail/?view=cm&fs=1'
+    + '&bcc=' + encodeURIComponent(bccEmails)
+    + '&su='  + encodeURIComponent(subject)
+    + '&body='+ encodeURIComponent(body);
+}
+// Liste des bénévoles avec email, selon le filtre jour/créneau fourni (ou tous).
+function _mailGroupList(slotF, dayF){
+  return BENEVOLES.filter(function(b){
+    if(!b.email) return false;
+    if(slotF && slotF!=='Tous' && b.slot!==slotF) return false;
+    if(dayF && dayF!=='all' && b.jours!==dayF
+      && !(dayF==='1' && b.jours==='12')
+      && !(dayF==='2' && b.jours==='12')) return false;
+    return true;
+  });
+}
+// Copier toutes les adresses (filtrées) dans le presse-papier.
+function copyGroupEmails(slotF, dayF){
+  var list=_mailGroupList(slotF, dayF);
+  if(!list.length){ toast('Aucune adresse dans ce filtre','#E65100'); return; }
+  var txt=list.map(function(b){ return b.email; }).join(', ');
+  function done(){ toast('📋 '+list.length+' adresse(s) copiée(s)','#2E7D32'); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(function(){ _copyFallback(txt); done(); });
+  } else { _copyFallback(txt); done(); }
+}
+function _copyFallback(txt){
+  try{ var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }catch(e){}
+}
+// Ouvre Gmail web (tous en BCC) dans un nouvel onglet.
+function openGmailGroup(bccEmails, subject, body){
+  var w=window.open(_gmailComposeUrl(bccEmails, subject, body), '_blank');
+  if(w) toast('📧 Gmail ouvert','#1E88E5');
+  else toast('Autorise les pop-ups pour ouvrir Gmail','#E65100');
+}
+
 function mailtoBenevole(benId){
   var b = BENEVOLES.find(function(x){ return x.id === benId; });
   if(!b || !b.email){ toast("Pas d'email renseigné", '#E65100'); return; }
@@ -20805,15 +20846,11 @@ function mailtoBenevole(benId){
   }
 }
 
-function sendMailAllGeneral(){
-  var list = BENEVOLES.filter(function(b){ return b.email; });
-  if(!list.length){ toast('Aucun bénévole avec email', '#E65100'); return; }
-  var nomEv = (document.getElementById('ev-nom')||{}).value || 'FOC 2026';
-  var d1 = (document.getElementById('ev-date1')||{}).value || '19/09/2026';
-  var lieu = (document.getElementById('ev-lieu')||{}).value || 'Hybride Center, Toul';
-  if(!confirm('Ouvrir le client mail pour ' + list.length + ' bénévole(s) avec un mail d\'info général ?')) return;
-  var emails = list.map(function(b){ return b.email; }).join(',');
-  var subject = '[' + nomEv + '] Informations bénévoles — 19 Septembre 2026';
+// ★ Fusionné : « mail d'info » et « planning » ne font plus qu'un seul envoi.
+//   Alias conservé pour tout ancien appel éventuel.
+function sendMailAllGeneral(){ return sendMailAll(); }
+var _deadGroupGeneralOld = false && function(){
+  var list=[], nomEv='', lieu='', emails='', subject='';
   var body = 'Bonjour,\n\n'
     + 'Merci de participer comme bénévole à ' + nomEv + ' !\n\n'
     + '📅 Date : 19 Septembre 2026\n'
@@ -20828,54 +20865,75 @@ function sendMailAllGeneral(){
     + '&body=' + encodeURIComponent(body);
   if(openMailtoUrl(mailto)) toast('📧 Mail d\'info ouvert — ' + list.length + ' destinataires', '#1E88E5');
   else toast('Impossible d’ouvrir le client mail', '#D32F2F');
+}; // ★ ancien envoi groupé (mailto BCC) désactivé — remplacé par Gmail + helpers ci-dessous
+
+// ★ Lit le filtre jour/créneau quelle que soit l'UI active (onglet « Centre mails »
+//   OU modale du header), car les deux ont des ids différents.
+function _readMailFilters(){
+  var slotEl = document.getElementById('mail-slot-filter') || document.getElementById('mail-center-slot-filter');
+  var dayEl  = document.getElementById('mail-day-filter')  || document.getElementById('mail-center-day-filter');
+  return { slot:(slotEl&&slotEl.value)||'Tous', day:(dayEl&&dayEl.value)||'all' };
 }
-
-function sendMailAll(){
-  var slotF = document.getElementById('mail-slot-filter').value;
-  var dayF  = document.getElementById('mail-day-filter').value;
-  var list  = BENEVOLES.filter(function(b){
-    if(!b.email) return false;
-    if(slotF !== 'Tous' && b.slot !== slotF) return false;
-    if(dayF !== 'all' && b.jours !== dayF
-      && !(dayF === '1' && b.jours === '12')
-      && !(dayF === '2' && b.jours === '12')) return false;
-    return true;
-  });
-
-  if(!list.length){ toast('Aucun bénévole avec email dans ce filtre', '#E65100'); return; }
-  if(!confirm('Ouvrir le client mail pour ' + list.length + ' bénévole(s) ?\n\nNote : la plupart des clients mail n\'acceptent pas plus de 20 destinataires à la fois.')) return;
-
-  var nomEv   = (document.getElementById('ev-nom')||{}).value || 'FOC 2026';
-  var subject = 'Ton planning bénévole — ' + nomEv;
-  // Use BCC to protect privacy
-  var emails  = list.map(function(b){ return b.email; }).join(',');
-
-  // For grouped send, use a generic body (individual plannings differ)
-  var body = 'Bonjour,\n\n'
-    + 'Tu trouveras en pièce jointe ton planning de bénévolat pour ' + nomEv + '.\n\n'
-    + 'Merci pour ton engagement !\n\n'
-    + 'L\'équipe ' + nomEv;
-
-  // ★ MAIL À TOUS : mailto NE PEUT PAS joindre de fichier (limite navigateur). On envoie
-  //   donc le LIEN du planning en ligne (toujours à jour) au lieu d'une pièce jointe fantôme.
-  var _base = location.href.split('/').slice(0,-1).join('/') + '/';
-  var _planLink = _base + 'planning.html';
-  var body = 'Bonjour,\n\n'
-    + 'Voici le planning de ' + nomEv + '.\n'
-    + '👉 Ton planning (départ / fin par heat) est en ligne ici :\n'
-    + _planLink + '\n\n'
+// Formate une date de champ <input type="date"> (yyyy-mm-dd) en date française lisible.
+function _fmtDateFr(v){
+  if(!v) return '';
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v).trim());
+  if(!m) return v; // déjà au format libre
+  try{
+    var d=new Date(parseInt(m[1],10), parseInt(m[2],10)-1, parseInt(m[3],10));
+    return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  }catch(e){ return v; }
+}
+// ★ UN SEUL message groupé : infos (date/lieu) + lien planning en ligne (toujours à jour).
+function _groupBodyAll(nomEv, d1, lieu){
+  var base=location.href.split('/').slice(0,-1).join('/')+'/';
+  var dFr=_fmtDateFr(d1);
+  return 'Bonjour,\n\n'
+    + 'Merci de participer comme bénévole à ' + nomEv + ' !\n\n'
+    + (dFr ? '📅 Date : ' + dFr + '\n' : '')
+    + (lieu ? '📍 Lieu : ' + lieu + '\n' : '')
+    + (dFr||lieu ? '\n' : '')
+    + '👉 Ton planning (heure de départ / fin par heat) est en ligne ici :\n'
+    + base + 'planning.html' + '\n\n'
     + 'Ouvre le lien, cherche ton équipe, et présente-toi à ta zone 10 min avant ton départ.\n'
-    + 'Horaires prévisionnels — recharge la page pour la dernière version.\n\n'
-    + 'Merci pour ton engagement !\n\n'
+    + 'Les horaires sont prévisionnels — recharge la page pour la dernière version.\n\n'
+    + 'N\'hésite pas à nous contacter pour toute question.\n\n'
+    + 'Merci pour ton engagement, à très bientôt !\n'
     + 'L\'équipe ' + nomEv;
-
-  var mailto = 'mailto:?bcc=' + encodeURIComponent(emails)
-    + '&subject=' + encodeURIComponent(subject)
-    + '&body='    + encodeURIComponent(body);
-
-  if(openMailtoUrl(mailto)) toast('📧 Client mail ouvert — ' + list.length + ' destinataires', '#1E88E5');
-  else toast('Impossible d’ouvrir le client mail', '#D32F2F');
 }
+function _groupSubject(nomEv){ return '[' + nomEv + '] Infos & planning bénévole'; }
+function _groupMeta(){
+  return {
+    nomEv: (document.getElementById('ev-nom')||{}).value || 'BOX CREW',
+    d1:   (document.getElementById('ev-date1')||{}).value || '',
+    lieu: (document.getElementById('ev-lieu')||{}).value || ''
+  };
+}
+function sendMailAll(){
+  var f=_readMailFilters();
+  var list=_mailGroupList(f.slot, f.day);
+  if(!list.length){ toast('Aucun bénévole avec email dans ce filtre', '#E65100'); return; }
+  var m=_groupMeta();
+  var emails = list.map(function(b){ return b.email; }).join(',');
+  // Gmail web (cas de Johan) : ouvre la rédaction avec TOUS en BCC + message propre.
+  openGmailGroup(emails, _groupSubject(m.nomEv), _groupBodyAll(m.nomEv, m.d1, m.lieu));
+  toast('📧 Gmail ouvert — ' + list.length + ' destinataires en copie cachée', '#1E88E5');
+}
+// Variante « app mail installée » (Apple Mail, Outlook…) via mailto BCC.
+function sendMailAllApp(){
+  var f=_readMailFilters();
+  var list=_mailGroupList(f.slot, f.day);
+  if(!list.length){ toast('Aucun bénévole avec email dans ce filtre', '#E65100'); return; }
+  var m=_groupMeta();
+  var emails = list.map(function(b){ return b.email; }).join(',');
+  var mailto  = 'mailto:?bcc=' + emails
+    + '&subject=' + encodeURIComponent(_groupSubject(m.nomEv))
+    + '&body='    + encodeURIComponent(_groupBodyAll(m.nomEv, m.d1, m.lieu));
+  if(openMailtoUrl(mailto)) toast('✉️ Appli mail ouverte — ' + list.length + ' destinataires', '#1E88E5');
+  else toast('Impossible d’ouvrir l’appli mail', '#D32F2F');
+}
+// Bouton « copier les adresses » (selon filtre actif).
+function copyMailAll(){ var f=_readMailFilters(); copyGroupEmails(f.slot, f.day); }
 
 
 
@@ -27281,13 +27339,14 @@ window.unbindClassementLive=unbindClassementLive;
       </div>
     </div>
 
-    <div style="background:#F0FDF4;border:1px solid rgba(22,163,74,.2);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <div style="flex:1;min-width:180px">
+    <div style="background:#F0FDF4;border:1px solid rgba(22,163,74,.2);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:160px">
         <div style="font-size:11px;font-weight:800;color:#166534;margin-bottom:2px">📧 Envoi en masse</div>
-        <div style="font-size:10px;color:#3A5270">Ouvre ton client mail avec tous les destinataires en BCC</div>
+        <div style="font-size:10px;color:#3A5270">Un seul mail : infos (date/lieu) + lien planning. Ouvre Gmail avec tout le monde en copie cachée (BCC). Respecte le filtre jour/créneau.</div>
       </div>
-      <button onclick="sendMailAll()" style="padding:9px 18px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">📧 Envoyer à tous</button>
-      <button onclick="sendMailAllGeneral()" style="padding:9px 18px;background:linear-gradient(135deg,#1565C0,#1E88E5);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">📣 Mail d'info général</button>
+      <button onclick="sendMailAll()" style="padding:9px 18px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">📧 Gmail — envoyer à tous</button>
+      <button onclick="sendMailAllApp()" title="Ouvrir l’appli mail installée (Apple Mail, Outlook…)" style="padding:9px 14px;background:#fff;color:#475569;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">✉️ App mail</button>
+      <button onclick="copyMailAll()" title="Copier toutes les adresses (selon le filtre)" style="padding:9px 14px;background:#fff;color:#475569;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">📋 Copier les adresses</button>
     </div>
 
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;align-items:center">

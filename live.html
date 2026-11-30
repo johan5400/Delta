@@ -4054,8 +4054,8 @@ var _SP_PAL=['#4DA6FF','#FF8A00','#00E5A0','#FF3B5C','#9B8CFF','#4DE0C0','#FFB02
 function _renderSponsorsGrid(){
   // ★ Coupure façon maquette : NOMS des sponsors en texte coloré sur fond sombre (pas de logos).
   //   Le sponsor en vedette défile (toutes les 4s) + bandeau de tous les noms en bas.
-  //   YO-TIMER en 1er (partenaire chrono officiel) — sauf si masqué depuis l'admin.
-  var list=(window.YO_HIDDEN?[]:[{nom:'YO-TIMER',_fixed:true}]).concat(LIVE_SPONSORS||[]);
+  //   BOX CREW en 1er (chrono officiel) — sauf si masqué depuis l'admin.
+  var list=(window.YO_HIDDEN?[]:[{nom:'BOX CREW',_fixed:true}]).concat(LIVE_SPONSORS||[]);
   var spot=document.getElementById('sp-ov-spotlight');
   var strip=document.getElementById('sp-ov-strip');
   function nm(s){ return String(s.nom||'').replace(/[<>"']/g,''); }
