@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#1d324c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Zone K · Judge · FOC 2026</title>
+<title>BOX CREW · Juge</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="FOC Juge">
@@ -5610,10 +5610,39 @@ function findBenevoleById(jugeId){
 var _serverTimeOffset = 0; // offset ms entre horloge locale et serveur Firebase
 var _serverTimeReady = false; // true dès que l'offset Firebase est connu
 
+// ★ Les libellés (titre de l'onglet, bas de l'écran d'erreur) SUIVENT LA CONFIG de l'admin
+//   (system/config : eventNom + eventLieu), au lieu d'être écrits en dur « FOC 2026 · Zone K ».
+//   1 seule lecture .once (zéro coût de bande passante continu) + cache localStorage partagé
+//   avec les autres pages (clé bc_event_cfg) pour afficher tout de suite au rechargement.
+window._bcEventLabel = 'BOX CREW'; // libellé courant (nom + lieu), réutilisé par l'écran d'erreur
+function _bcApplyCfg(nom, lieu){
+  nom=(nom||'').trim(); lieu=(lieu||'').trim();
+  var titre = nom || 'BOX CREW';
+  window._bcEventLabel = nom ? (nom + (lieu ? ' · '+lieu : '')) : 'BOX CREW';
+  try{ document.title = titre + ' · Juge'; }catch(e){}
+  // mettre à jour le footer de l'écran d'erreur s'il est déjà affiché
+  try{
+    var errFoot=document.getElementById('s-error-foot');
+    if(errFoot) errFoot.textContent = window._bcEventLabel;
+  }catch(e){}
+}
+function applyEventConfig(){
+  try{
+    var c=JSON.parse(localStorage.getItem('bc_event_cfg')||'null');
+    if(c) _bcApplyCfg(c.nom, c.lieu);
+  }catch(e){}
+  if(!db) return;
+  db.ref('system/config').once('value').then(function(s){
+    var v=s.val()||{};
+    _bcApplyCfg(v.eventNom, v.eventLieu);
+    try{ localStorage.setItem('bc_event_cfg', JSON.stringify({nom:v.eventNom||'', lieu:v.eventLieu||''})); }catch(e){}
+  }).catch(function(){});
+}
 function initFirebase(){
   try{
     if(!firebase.apps.length) firebase.initializeApp({databaseURL:FIREBASE_DB_URL});
     db=firebase.database();
+    applyEventConfig(); // ★ titre + libellés suivent la config de l'admin (plus de "FOC 2026/Zone K" en dur)
     // Sync horloge avec le serveur Firebase
     db.ref('.info/serverTimeOffset').on('value',function(snap){
       _serverTimeOffset = snap.val()||0;
@@ -8190,7 +8219,7 @@ function showError(title, msg){
       +'<div id="s-error-title" style="font-family:var(--ff);font-size:28px;letter-spacing:3px;color:#FF5722"></div>'
       +'<div id="s-error-msg" style="font-size:14px;color:#94A3B8;line-height:1.8;max-width:300px;white-space:pre-line"></div>'
       +'<button onclick="window.location.reload()" style="margin-top:8px;background:#1E88E5;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:13px;font-weight:800;cursor:pointer">🔄 Réessayer</button>'
-      +'<div style="font-size:11px;color:#475569;margin-top:4px">FOC 2026 · Zone K</div>';
+      +'<div id="s-error-foot" style="font-size:11px;color:#475569;margin-top:4px">'+( (window._bcEventLabel)||'BOX CREW' )+'</div>';
     document.body.appendChild(el);
   }
   var t=document.getElementById('s-error-title');
