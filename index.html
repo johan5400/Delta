@@ -1758,7 +1758,6 @@ function checkPassword(){
   <div class="card" style="margin-bottom:14px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button onclick="sendMailAll()" style="padding:9px 18px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">📧 Gmail — envoyer à tous</button>
-      <button onclick="sendMailAllApp()" title="Ouvrir l’appli mail installée (Apple Mail, Outlook…)" style="padding:9px 14px;background:#EEF2F7;color:#475569;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">✉️ App mail</button>
       <button onclick="copyMailAll()" title="Copier toutes les adresses (selon le filtre)" style="padding:9px 14px;background:#EEF2F7;color:#475569;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">📋 Copier les adresses</button>
       <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
         <select id="mail-center-slot-filter" onchange="renderMailCenter()" style="background:#F0F9FF;border:1px solid var(--brd2);border-radius:7px;color:var(--ink);padding:7px 10px;font-size:11px;outline:none;font-family:inherit">
@@ -9954,9 +9953,17 @@ function printIndividualFromCenter(){
 }
 
 function openVolunteerPrintFromCenter(benId){
-  var sel = document.getElementById('print-center-ben-select');
-  if(sel) sel.value = String(benId);
-  printIndividualFromCenter();
+  // ★ FIX : la fiche était ouverte via le <select> 'print-center-ben-select', mais ce
+  //   menu n'est pas dans la liste du centre mails → sel.value restait vide → "Choisis un
+  //   bénévole". On a déjà l'id du bénévole : on l'utilise directement.
+  var b = (BENEVOLES||[]).find(function(x){ return String(x.id) === String(benId); });
+  if(!b){ toast('Bénévole introuvable', '#D32F2F'); return; }
+  // garder les <select> éventuels synchronisés (sans dépendre d'eux)
+  var sel = document.getElementById('print-center-ben-select'); if(sel) sel.value = String(benId);
+  var oldSel = document.getElementById('print-ben-select'); if(oldSel) oldSel.value = String(benId);
+  var pm = document.getElementById('print-modal'); if(pm) closeModal('print-modal');
+  _pdfBenId = b.id;
+  printIndividual();
 }
 
 if(typeof fbBuildLanes !== 'function'){
@@ -20893,10 +20900,11 @@ function _groupBodyAll(nomEv, d1, lieu){
     + (dFr ? '📅 Date : ' + dFr + '\n' : '')
     + (lieu ? '📍 Lieu : ' + lieu + '\n' : '')
     + (dFr||lieu ? '\n' : '')
-    + '👉 Ton planning (heure de départ / fin par heat) est en ligne ici :\n'
-    + base + 'planning.html' + '\n\n'
-    + 'Ouvre le lien, cherche ton équipe, et présente-toi à ta zone 10 min avant ton départ.\n'
-    + 'Les horaires sont prévisionnels — recharge la page pour la dernière version.\n\n'
+    + '👉 Ton accès juge est en ligne ici :\n'
+    + base + 'entry.html' + '\n\n'
+    + 'Ouvre le lien, sélectionne ton nom, et tu verras tes passages et ta zone.\n'
+    + 'Présente-toi à ta zone à l\'horaire indiqué.\n'
+    + 'Les horaires peuvent évoluer — recharge la page pour la dernière version.\n\n'
     + 'N\'hésite pas à nous contacter pour toute question.\n\n'
     + 'Merci pour ton engagement, à très bientôt !\n'
     + 'L\'équipe ' + nomEv;
@@ -27345,7 +27353,6 @@ window.unbindClassementLive=unbindClassementLive;
         <div style="font-size:10px;color:#3A5270">Un seul mail : infos (date/lieu) + lien planning. Ouvre Gmail avec tout le monde en copie cachée (BCC). Respecte le filtre jour/créneau.</div>
       </div>
       <button onclick="sendMailAll()" style="padding:9px 18px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap">📧 Gmail — envoyer à tous</button>
-      <button onclick="sendMailAllApp()" title="Ouvrir l’appli mail installée (Apple Mail, Outlook…)" style="padding:9px 14px;background:#fff;color:#475569;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">✉️ App mail</button>
       <button onclick="copyMailAll()" title="Copier toutes les adresses (selon le filtre)" style="padding:9px 14px;background:#fff;color:#475569;border:1px solid #CBD5E1;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap">📋 Copier les adresses</button>
     </div>
 
