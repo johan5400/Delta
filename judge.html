@@ -831,7 +831,6 @@ setTimeout(h,6000);/* filet anti-blocage : le splash ne reste jamais coincé */}
     </div>
     <div class="j-btns">
       <button class="btn-repminus" id="btn-repminus" onclick="repMinusOne()" title="Retirer la dernière rep (appui par erreur / no-rep)">− REP<span class="rm-sub">invalide</span></button>
-      <button class="btn-kp" id="btn-kp" onclick="openRepKeypad()" title="Saisir le total exact (WOD long)">⌨<span class="rm-sub">total</span></button>
       <button class="btn-rep" id="btn-rep" onclick="addRep()">+ REP</button>
       <button class="btn-tb" id="btn-tb" onclick="manualTB()" style="display:none">🎯<br>TB</button>
       <button class="btn-tb" id="btn-drop" onclick="deathByDrop()" style="display:none;background:rgba(255,59,92,.15);border-color:rgba(255,59,92,.5);color:#FF6B85">🏳️<br>LÂCHE</button>
@@ -839,18 +838,6 @@ setTimeout(h,6000);/* filet anti-blocage : le splash ne reste jamais coincé */}
     </div>
   </div>
 
-  <!-- ★ Pavé de saisie directe du total (WOD long : taper 72 d'un coup) -->
-  <div id="rep-keypad" style="display:none;position:fixed;inset:0;z-index:9000;background:rgba(4,6,8,.93);align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)closeRepKeypad()">
-    <div style="background:#0d1219;border:1px solid #1e2a38;border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.55)">
-      <div style="font-family:var(--fc);font-size:13px;font-weight:800;color:var(--mid);letter-spacing:1px;margin-bottom:4px">TOTAL DE REPS</div>
-      <div style="font-family:var(--fc);font-size:10px;color:var(--ink2);margin-bottom:12px">Tape le total final — il remplace le compteur (n'additionne pas)</div>
-      <input id="rep-kp-inp" type="number" min="0" inputmode="numeric" placeholder="200" style="width:100%;padding:22px 16px;border-radius:16px;border:2px solid rgba(255,138,0,.55);background:rgba(255,138,0,.08);color:#fff;font-family:var(--fm);font-size:84px;font-weight:900;line-height:1;outline:none;text-align:center" onkeydown="if(event.key==='Enter')setRepTotal()">
-      <div style="display:flex;gap:10px;margin-top:16px">
-        <button onclick="closeRepKeypad()" style="flex:1;padding:20px;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:transparent;color:#8CA3BF;font-family:var(--ff);font-size:16px;letter-spacing:1px;cursor:pointer">ANNULER</button>
-        <button onclick="setRepTotal()" style="flex:2;padding:20px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--fire),var(--ember));color:#fff;font-family:var(--ff);font-size:20px;letter-spacing:2px;cursor:pointer;font-weight:900">✅ OK</button>
-      </div>
-    </div>
-  </div>
 
 
   <!-- Zone MAXLOAD -->
@@ -5278,35 +5265,12 @@ function repMinusOne(){
 // ★ SAISIE DIRECTE DU TOTAL (WOD long : taper « 72 » d'un coup au lieu de +1 × 72).
 //   Règle le compteur du mouvement en cours sur le chiffre saisi, ajuste le total,
 //   rafraîchit et pousse UNE fois. Ne touche pas au comptage normal.
-function openRepKeypad(){
-  if(!guardScoreEdit('Saisie bloquée')) return;
-  var ov=$('rep-keypad'), inp=$('rep-kp-inp'); if(!ov||!inp) return;
-  // ★ Champ TOUJOURS vide à l'ouverture : le juge tape direct son total final (ex. 200),
-  //   sans être gêné par le compteur courant (évitait des « 640 » / totaux faux).
-  try{ inp.value=''; }catch(e){}
-  ov.style.display='flex';
-  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
-}
-function closeRepKeypad(){ var ov=$('rep-keypad'); if(ov) ov.style.display='none'; }
-function setRepTotal(){
-  var inp=$('rep-kp-inp'); if(!inp) return;
-  var n=parseInt(inp.value,10);
-  if(isNaN(n)||n<0){ toast('Nombre invalide'); vib(30); return; }
-  if(!guardScoreEdit('Saisie bloquée')){ closeRepKeypad(); return; }
-  var cur=(typeof moveReps!=='undefined'?moveReps:0)||0;
-  var delta=n-cur;
-  moveReps=n;
-  totalReps=Math.max(0,(totalReps||0)+delta);
-  var _f=(SC&&SC.fmt||'').toLowerCase();
-  if((_f==='emom'||_f==='interval'||(SC&&SC.deathBy)) && typeof emomRoundReps!=='undefined'){
-    emomRoundReps=Math.max(0,(emomRoundReps||0)+delta);
-  }
-  var nel=$('j-num'); if(nel){ nel.classList.remove('pop'); void nel.offsetWidth; nel.classList.add('pop'); }
-  updateDisplay(); if(typeof updateEmomDisplay==='function') updateEmomDisplay();
-  if(db) pushScoreLive();
-  vib([60,30,60]); toast('✅ Total = '+n+' reps','#00E5A0',1500);
-  closeRepKeypad();
-}
+// ★ RETIRÉ (demande chef) : le pavé de saisie directe du total de reps portait à confusion
+//   (il écrasait le comptage +REP/−REP). Le juge compte désormais UNIQUEMENT avec +REP/−REP.
+//   Fonctions conservées en no-op pour ne jamais planter si un ancien handler les appelle.
+function openRepKeypad(){ /* retiré : saisie de total désactivée */ }
+function closeRepKeypad(){ /* retiré */ }
+function setRepTotal(){ /* retiré */ }
 
 /* ── Tiebreak AUTOMATIQUE (capture instantanée du chrono) ── */
 // ★ MULTI-TB : liste des TB déjà capturés dans ce heat
@@ -6106,7 +6070,9 @@ function loadAndShowPlanning(jugeId){
   _planningRef=db.ref('heats');
   var _lastPlanningSnap=null;
   function _refreshPlanning(heats){
-    // ★ Cache global des heats (avec wodInfo) pour le briefing du prochain heat
+    // ★ Cache global des heats pour le briefing du prochain heat.
+    //   NB : dans le chemin optimisé (avec assignments), "heats" est déjà la fusion
+    //   lite+complet (voir _buildMergedHeats), donc il contient le wodInfo des heats du juge.
     window._judgeHeatsCache = heats;
     // Ne reconstruire que si un statut a changé (évite les rebuilds sur chaque push de score)
     var statusSig=Object.keys(heats).map(function(hid){return hid+':'+(heats[hid]&&heats[hid].status||'');}).join(',');
@@ -6308,19 +6274,75 @@ function loadAndShowPlanning(jugeId){
     var d=snap.val()||{};
     if(d.day) _judgeActiveDay=parseInt(d.day,10)||null;
   });
-  // ★★ BANDE PASSANTE (fix 27 Mo sur 1 heat) : AVANT, .on('value') sur TOUT le nœud heats
-  //   (~225 Ko) re-téléchargeait les 225 Ko à CHAQUE écriture de score pendant le heat.
-  //   Maintenant : 1 lecture complète au départ, puis écoute child_* (seul le heat modifié
-  //   descend, quelques Ko). L'objet complet est maintenu localement pour _refreshPlanning.
-  var _planHeats={};
-  _planningRef.once('value', function(snap){
-    _planHeats=snap.val()||{};
-    _refreshPlanning(_planHeats);
-    function _apply(cs){ var k=cs.key, v=cs.val(); if(v==null) delete _planHeats[k]; else _planHeats[k]=v; _refreshPlanning(_planHeats); }
-    _planningRef.on('child_changed', _apply);
-    _planningRef.on('child_added', _apply);
-    _planningRef.on('child_removed', function(cs){ delete _planHeats[cs.key]; _refreshPlanning(_planHeats); });
-  }, function(err){ /* erreur Firebase — silencieux */ });
+  // ★★ BANDE PASSANTE : AVANT, même en child_*, chaque score re-téléchargeait le heat
+  //   modifié EN ENTIER (wodInfo inclus, ~5 Ko) × chaque juge, toute la compèt = le gros
+  //   download. MAINTENANT, quand le juge a des affectations : on écoute le nœud léger
+  //   "statuses" (~0,8 Ko) et on fusionne avec le détail complet des SEULS heats du juge
+  //   (chargé une fois, ~15 Ko). Les pushs de score ne déclenchent plus aucun download planning.
+  //   Les champs d'affichage (catHeatNum, nbHeatsTotal, wodInfo…) viennent du cache complet,
+  //   le statut live vient de statuses → planning journée strictement identique.
+  var _assignsForPlan = window._judgeAssignmentsCache||[];
+  if(!(_assignsForPlan && _assignsForPlan.length)){
+    // ── Cas SANS affectations (rare) : comportement historique inchangé. Le scan direct
+    //    a besoin des vraies lanes de TOUS les heats → on garde la lecture complète + child_*.
+    _planningRef=db.ref('heats');
+    var _planHeats={};
+    _planningRef.once('value', function(snap){
+      _planHeats=snap.val()||{};
+      _refreshPlanning(_planHeats);
+      function _apply(cs){ var k=cs.key, v=cs.val(); if(v==null) delete _planHeats[k]; else _planHeats[k]=v; _refreshPlanning(_planHeats); }
+      _planningRef.on('child_changed', _apply);
+      _planningRef.on('child_added', _apply);
+      _planningRef.on('child_removed', function(cs){ delete _planHeats[cs.key]; _refreshPlanning(_planHeats); });
+    }, function(err){ /* erreur Firebase — silencieux */ });
+    return;
+  }
+  // ── Cas NORMAL (le juge a ses affectations) : écoute "statuses" (léger) ──
+  var _fullCache={};      // {heatId: heatComplet} pour les heats du juge (briefing)
+  var _lastStatuses={};
+  function _mergedHeats(){
+    // fusion : complet (affichage + wodInfo) prioritaire, statut frais depuis statuses
+    var lite=_judgeBuildLiteHeats(_assignsForPlan, _lastStatuses);
+    var out={};
+    Object.keys(lite).forEach(function(hid){
+      out[hid]=Object.assign({}, lite[hid], _fullCache[hid]||{});
+      // le statut live de statuses prime toujours (le cache complet peut être plus vieux)
+      if(_lastStatuses[hid]!=null) out[hid].status=_lastStatuses[hid];
+    });
+    return out;
+  }
+  // 1) charger UNE fois le détail complet des heats du juge (pour wodInfo/startTimestamp du briefing)
+  function _loadFullHeats(cb){
+    var ids={}; _assignsForPlan.forEach(function(a){ var h=a&&(a.heat||a.heatId); if(h) ids[String(h)]=1; });
+    var list=Object.keys(ids); var pend=list.length;
+    if(!pend){ cb&&cb(); return; }
+    list.forEach(function(hid){
+      db.ref('heats/'+hid).once('value').then(function(s){ var v=s.val(); if(v) _fullCache[hid]=v; if(--pend===0) cb&&cb(); })
+        .catch(function(){ if(--pend===0) cb&&cb(); });
+    });
+  }
+  _planningRef=db.ref('statuses');
+  _loadFullHeats(function(){
+    _planningRef.once('value', function(snap){
+      _lastStatuses=snap.val()||{};
+      _refreshPlanning(_mergedHeats());
+      // à chaque changement de statut : rebuild léger. Si un heat DU JUGE passe actif, relire
+      //   ce seul heat (startTimestamp frais pour le briefing).
+      function _onStatus(cs){
+        var hid=cs.key, st=cs.val();
+        _lastStatuses[hid]=st;
+        var isMine=_assignsForPlan.some(function(a){ return String(a&&(a.heat||a.heatId))===String(hid); });
+        if(isMine && (st==='pre'||st==='live'||st==='timecap'||st==='countdown')){
+          db.ref('heats/'+hid).once('value').then(function(s){ var v=s.val(); if(v){ _fullCache[hid]=v; } _lastPlanningSnap=null; _refreshPlanning(_mergedHeats()); }).catch(function(){ _refreshPlanning(_mergedHeats()); });
+        } else {
+          _refreshPlanning(_mergedHeats());
+        }
+      }
+      _planningRef.on('child_changed', _onStatus);
+      _planningRef.on('child_added', _onStatus);
+      _planningRef.on('child_removed', function(cs){ delete _lastStatuses[cs.key]; _refreshPlanning(_mergedHeats()); });
+    }, function(err){ /* erreur Firebase — silencieux */ });
+  });
 }
 
 /* ★ BATTERIE JUGE : niveau suivi en continu (Battery API — Android/Chrome ;
@@ -6980,6 +7002,35 @@ function startJudgeReal(){
   // → 0 write inutile, latence nulle
 }
 
+// ★ BANDE PASSANTE : construit une carte {heatId: heatLite} à partir des affectations du
+//   juge + le nœud léger "statuses" (~0,8 Ko), au lieu de lire le gros nœud "heats" (~246 Ko).
+//   Tous les champs de tri/sélection viennent de l'assignment (déjà chargé) ; seul le statut
+//   live vient de statuses (toujours synchronisé par le TK). Prouvé équivalent au heat complet
+//   pour la sélection. Le détail complet (wodInfo, lanes) est lu séparément pour le SEUL heat retenu.
+function _judgeBuildLiteHeats(assigns, statusesObj){
+  var map={};
+  (assigns||[]).forEach(function(a){
+    var hid=(a&&(a.heat||a.heatId))||'';
+    if(!hid) return;
+    var lanesObj={};
+    if(a && a.lane!=null){ lanesObj[String(a.lane)]={teamName:(a.team||a.teamName||'')}; }
+    map[String(hid)]={
+      status: (statusesObj&&statusesObj[String(hid)]) || a.status || 'pending',
+      globalNum: a.globalNum,
+      catZone: a.zone, zone: a.zone,
+      catOrdre: a.catOrdre,
+      catIndexInWod: a.catIndexInWod,
+      wodOrdreZone: a.wodOrdreZone,
+      estimatedStartMin: a.startMinute, // judgeStartMinuteFromHeat lit estimatedStartMin en priorité
+      catJour: a.jour, jour: a.jour,
+      lanes: lanesObj,
+      catName: a.cat||a.catName||'', catNom: a.cat||a.catName||'',
+      wodNom: a.wod||a.wodNom||''
+    };
+  });
+  return map;
+}
+
 /* Surcharges stabilité jour J */
 function loadJugeFromFirebase(jugeId, onDone){
   if(!db){ _done(null); return; }
@@ -7000,8 +7051,11 @@ function loadJugeFromFirebase(jugeId, onDone){
     if(assigns && Array.isArray(assigns) && assigns.length){
       // Mettre en cache le planning complet pour startWatchNextHeat
       window._judgeAssignmentsCache = assigns;
-      db.ref('heats').once('value').then(function(heatsSnap){
-        var allHeats=heatsSnap.val()||{};
+      // ★ BANDE PASSANTE : pour CHOISIR le heat on ne lit QUE le nœud léger "statuses"
+      //   (~0,8 Ko) + les champs de tri déjà dans assigns, au lieu du gros nœud "heats"
+      //   (~246 Ko). Le heat COMPLET (wodInfo, lanes) est lu plus bas pour le SEUL heat retenu.
+      db.ref('statuses').once('value').then(function(stSnap){
+        var allHeats=_judgeBuildLiteHeats(assigns, stSnap.val()||{});
         // ★ FIX : on respecte STRICTEMENT l'ordre du planning index.
         // On enrichit puis on trie UNIQUEMENT par séquence (globalNum → wodOrdreZone → catIndexInWod → ...),
         // PAS par statut (sinon un 1er heat marqué 'done' par erreur ferait sauter au 2ème).
@@ -7049,8 +7103,10 @@ function loadJugeFromFirebase(jugeId, onDone){
         db.ref('judgeAssignmentsByPrenom/'+prenomKey).once('value').then(function(pSnap){
           var assigns2=pSnap.val();
           if(assigns2 && Array.isArray(assigns2) && assigns2.length){
-            db.ref('heats').once('value').then(function(heatsSnap2){
-              var allHeats2=heatsSnap2.val()||{};
+            window._judgeAssignmentsCache = assigns2;
+            // ★ BANDE PASSANTE : statuses léger au lieu du gros nœud heats (cf. Priorité 1)
+            db.ref('statuses').once('value').then(function(stSnap2){
+              var allHeats2=_judgeBuildLiteHeats(assigns2, stSnap2.val()||{});
               // ★ Même logique : ordre du planning d'abord, skip 'done' seulement
               var enriched2=assigns2.map(function(a){ return judgeEnrichAssignment(a, allHeats2); });
               enriched2.sort(judgeAssignmentCompare);
