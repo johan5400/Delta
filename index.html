@@ -1390,61 +1390,104 @@ function checkPassword(){
 <!-- ACCUEIL -->
 <div id="accueil" class="sheet active">
 
+<!-- ══ PREMIUM v1 — BANDEAU TITRE (identité BOX CREW, progression réelle) ══ -->
+<style>
+  #accueil .acc-hero{display:flex;align-items:center;gap:14px;padding:15px 18px;border-radius:16px;margin-bottom:22px;position:relative;overflow:hidden;background:linear-gradient(135deg,#141A2E,#1B2238);box-shadow:0 8px 26px rgba(15,28,46,.18)}
+  #accueil .acc-hero::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,138,0,.26),transparent 70%);pointer-events:none}
+  #accueil .acc-hero .mk{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,var(--fire),var(--ember));display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;box-shadow:0 4px 14px rgba(232,66,26,.4)}
+  #accueil .acc-hero .mk img{width:30px;height:30px;object-fit:contain}
+  #accueil .acc-hero .ht{position:relative;z-index:1;min-width:0}
+  #accueil .acc-hero .ht .k{font-family:var(--fb);font-size:10px;font-weight:700;letter-spacing:2.5px;color:rgba(255,255,255,.5);text-transform:uppercase}
+  #accueil .acc-hero .ht .n{font-family:var(--ff);font-size:28px;letter-spacing:1px;color:#fff;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #accueil .acc-hero .prog{margin-left:auto;position:relative;z-index:1;text-align:right;flex-shrink:0;padding-left:12px}
+  #accueil .acc-hero .prog b{font-family:var(--ff);font-size:28px;color:var(--amber);line-height:1}
+  #accueil .acc-hero .prog span{display:block;font-family:var(--fb);font-size:9px;font-weight:700;letter-spacing:1.5px;color:rgba(255,255,255,.5);text-transform:uppercase;margin-top:2px}
+
+  #accueil .acc-sec{font-size:10px;font-weight:800;color:var(--ink3);letter-spacing:2.5px;text-transform:uppercase;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  #accueil .acc-sec::before{content:'';width:3px;height:13px;border-radius:2px;background:linear-gradient(var(--fire),var(--ember))}
+
+  #accueil .acc-steps{display:flex;flex-direction:column;gap:9px}
+  #accueil .acc-step{background:#fff;border:1px solid var(--brd);border-radius:13px;padding:13px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 3px rgba(15,28,46,.05)}
+  #accueil .acc-step .n{width:34px;height:34px;border-radius:9px;background:#EEF2F8;color:var(--ink2);font-family:var(--ff);font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--brd);transition:background .25s,color .25s}
+  #accueil .acc-step.done .n{background:linear-gradient(135deg,var(--ok),#10b981);color:#fff;border-color:transparent}
+  #accueil .acc-step .tt{flex:1;min-width:0}
+  #accueil .acc-step .tt b{font-size:13.5px;font-weight:700;color:var(--ink)}
+  #accueil .acc-step .tt span{display:block;font-size:11.5px;color:var(--ink3);margin-top:1px}
+  #accueil .acc-step .b{padding:8px 15px;border:1px solid var(--brd);border-radius:9px;background:#F4F7FB;color:var(--ink2);font-family:inherit;font-weight:700;font-size:11.5px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:background .15s}
+  #accueil .acc-step .b:hover{background:#EAF0F8}
+  #accueil .acc-step .b .ck{color:var(--ok);font-weight:900;display:none}
+  #accueil .acc-step.done .b .ck{display:inline}
+  /* étape Publier = héros */
+  #accueil .acc-step.hero-step{background:linear-gradient(135deg,#141A2E,#1B2238);border:none;box-shadow:0 6px 20px rgba(15,28,46,.16)}
+  #accueil .acc-step.hero-step .n{background:linear-gradient(135deg,var(--fire),var(--ember));color:#fff;border:none}
+  #accueil .acc-step.hero-step .tt b{color:#fff}
+  #accueil .acc-step.hero-step .tt span{color:rgba(255,255,255,.55)}
+  #accueil .acc-step.hero-step #accueil-publish-status{color:#5EEAD4}
+  #accueil .acc-pub{padding:12px 22px;border:none;border-radius:11px;background:linear-gradient(135deg,var(--fire),var(--ember));color:#fff;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:0 5px 16px rgba(232,66,26,.42)}
+
+  #accueil .acc-jx{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  #accueil .acc-j{padding:16px 10px 14px;border-radius:14px;text-align:center;background:linear-gradient(160deg,#fff,#F5F8FD);border:1px solid var(--brd);box-shadow:0 2px 8px rgba(15,28,46,.05);position:relative;overflow:hidden;cursor:pointer;transition:transform .1s,box-shadow .15s}
+  #accueil .acc-j:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,28,46,.12)}
+  #accueil .acc-j .ic{width:42px;height:42px;margin:0 auto 8px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px}
+  #accueil .acc-j .lb{font-family:var(--ff);font-size:18px;letter-spacing:.5px;color:var(--ink);line-height:1}
+  #accueil .acc-j .sb{font-family:var(--fb);font-size:9px;font-weight:600;letter-spacing:1px;color:var(--ink3);text-transform:uppercase;margin-top:3px}
+  #accueil .acc-j .bar{position:absolute;left:0;right:0;bottom:0;height:3px}
+  #accueil .acc-j.j-tk .ic{background:rgba(232,66,26,.12);color:var(--fire)} #accueil .acc-j.j-tk .bar{background:linear-gradient(90deg,var(--fire),var(--ember))}
+  #accueil .acc-j.j-live .ic{background:rgba(29,109,181,.12);color:#1D6DB5} #accueil .acc-j.j-live .bar{background:#1D6DB5}
+  #accueil .acc-j.j-pod .ic{background:rgba(212,160,0,.14);color:var(--gold)} #accueil .acc-j.j-pod .bar{background:linear-gradient(90deg,var(--gold),var(--amber))}
+</style>
+
+<div class="acc-hero">
+  <div class="mk"><img src="./assets/boxcrew-mark.png" alt="BC" onerror="this.style.display='none'"></div>
+  <div class="ht">
+    <div class="k">Tableau de bord</div>
+    <div class="n" id="acc-event-name">BOX CREW</div>
+  </div>
+  <div class="prog"><b id="acc-prog-count">0/5</b><span>Étapes prêtes</span></div>
+</div>
+
 <!-- ══ SECTION : PRÉPARATION ══ -->
 <div style="margin-bottom:24px">
-  <div style="font-size:11px;font-weight:900;color:var(--ink3);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;padding-left:2px">📋 Préparation — suivre dans l'ordre</div>
-
-  <div style="display:flex;flex-direction:column;gap:10px">
+  <div class="acc-sec">Préparation — dans l'ordre</div>
+  <div class="acc-steps">
 
     <!-- Étape 1 -->
-    <div style="background:#fff;border:1px solid var(--brd2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)">
-      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#1976D2,#42A5F5);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:800;font-size:13px;color:var(--ink)">Configurer l'événement</div>
-        <div style="font-size:11px;color:var(--ink3);margin-top:2px">Nom, dates, lieu, responsables</div>
-      </div>
-      <button onclick="show('config',document.querySelector('[onclick*=config]'))" style="padding:7px 14px;border:none;border-radius:8px;background:#EBF0FA;color:var(--blue);font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap">⚙️ Config →</button>
+    <div class="acc-step" id="acc-step-1">
+      <div class="n">1</div>
+      <div class="tt"><b>Configurer l'événement</b><span>Nom, dates, lieu, responsables</span></div>
+      <button class="b" onclick="show('config',document.querySelector('[onclick*=config]'))"><span class="ck">✓</span> Config →</button>
     </div>
 
     <!-- Étape 2 -->
-    <div style="background:#fff;border:1px solid var(--brd2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)">
-      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#A855F7);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:800;font-size:13px;color:var(--ink)">Créer les WODs</div>
-        <div style="font-size:11px;color:var(--ink3);margin-top:2px">Format, durée, mouvements, zone, jour</div>
-      </div>
-      <button onclick="show('programme',document.querySelector('[onclick*=programme]'))" style="padding:7px 14px;border:none;border-radius:8px;background:#F3E8FF;color:#7C3AED;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap">⏱ WODs →</button>
+    <div class="acc-step" id="acc-step-2">
+      <div class="n">2</div>
+      <div class="tt"><b>Créer les WODs</b><span>Format, durée, mouvements, zone, jour</span></div>
+      <button class="b" onclick="show('programme',document.querySelector('[onclick*=programme]'))"><span class="ck">✓</span> WODs →</button>
     </div>
 
     <!-- Étape 3 -->
-    <div style="background:#fff;border:1px solid var(--brd2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)">
-      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#B45309,#F59E0B);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:800;font-size:13px;color:var(--ink)">Créer les catégories &amp; équipes</div>
-        <div style="font-size:11px;color:var(--ink3);margin-top:2px">Catégories, équipes, nombre de heats et lanes</div>
-      </div>
-      <button onclick="show('categories',document.querySelector('[onclick*=categories]'))" style="padding:7px 14px;border:none;border-radius:8px;background:#FEF3C7;color:#B45309;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap">🏆 Catégories →</button>
+    <div class="acc-step" id="acc-step-3">
+      <div class="n">3</div>
+      <div class="tt"><b>Créer les catégories &amp; équipes</b><span>Catégories, équipes, nombre de heats et lanes</span></div>
+      <button class="b" onclick="show('categories',document.querySelector('[onclick*=categories]'))"><span class="ck">✓</span> Catégories →</button>
     </div>
 
     <!-- Étape 4 -->
-    <div style="background:#fff;border:1px solid var(--brd2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 4px rgba(0,0,0,.05)">
-      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#0369A1,#38BDF8);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">4</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:800;font-size:13px;color:var(--ink)">Ajouter les bénévoles / juges</div>
-        <div style="font-size:11px;color:var(--ink3);margin-top:2px">Noms, disponibilités, assignation automatique</div>
-      </div>
-      <button onclick="show('benevoles',document.querySelector('[onclick*=benevoles]'))" style="padding:7px 14px;border:none;border-radius:8px;background:#E0F2FE;color:#0369A1;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap">👥 Bénévoles →</button>
+    <div class="acc-step" id="acc-step-4">
+      <div class="n">4</div>
+      <div class="tt"><b>Ajouter les bénévoles / juges</b><span>Noms, disponibilités, assignation automatique</span></div>
+      <button class="b" onclick="show('benevoles',document.querySelector('[onclick*=benevoles]'))"><span class="ck">✓</span> Bénévoles →</button>
     </div>
 
-    <!-- Étape 5 — PUBLIER -->
-    <div style="background:linear-gradient(135deg,rgba(6,214,160,.06),rgba(20,83,45,.04));border:2px solid rgba(6,214,160,.3);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px">
-      <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#14532d,#06D6A0);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0">5</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-weight:800;font-size:13px;color:var(--ink)">Générer &amp; publier sur Firebase</div>
-        <div style="font-size:11px;color:var(--ink3);margin-top:2px">Crée les heats et les envoie sur Firebase en un clic</div>
-        <div id="accueil-publish-status" style="font-size:11px;color:var(--ok);margin-top:3px"></div>
+    <!-- Étape 5 — PUBLIER (héros) -->
+    <div class="acc-step hero-step" id="acc-step-5">
+      <div class="n">5</div>
+      <div class="tt">
+        <b>Générer &amp; publier sur Firebase</b>
+        <span>Crée les heats et les envoie sur Firebase en un clic</span>
+        <div id="accueil-publish-status" style="font-size:11px;color:#5EEAD4;margin-top:3px"></div>
       </div>
-      <button onclick="generateAndPublishWithPreflight()" id="accueil-publish-btn" style="padding:10px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#14532d,#16a34a);color:#fff;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 12px rgba(6,214,160,.3)">🚀 Publier</button>
+      <button onclick="generateAndPublishWithPreflight()" id="accueil-publish-btn" class="acc-pub">🚀 Publier</button>
     </div>
 
   </div>
@@ -1452,17 +1495,17 @@ function checkPassword(){
 
 <!-- ══ SECTION : JOUR J ══ -->
 <div style="margin-bottom:24px">
-  <div style="font-size:11px;font-weight:900;color:var(--ink3);letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;padding-left:2px">🎯 Accès rapide — Jour J</div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-    <button onclick="window.open(window.location.href.split('/').slice(0,-1).join('/')+'/tk9delta.html','_blank')" style="padding:18px 10px;border-radius:12px;border:none;cursor:pointer;background:linear-gradient(135deg,#E85D04,#F48C06);color:#fff;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(232,93,4,.3)">
-      <span style="font-size:26px">⏱️</span>Time Keeper
-    </button>
-    <button onclick="window.open(window.location.href.split('/').slice(0,-1).join('/')+'/live.html','_blank')" style="padding:18px 10px;border-radius:12px;border:none;cursor:pointer;background:linear-gradient(135deg,#0369A1,#38BDF8);color:#fff;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(3,105,161,.3)">
-      <span style="font-size:26px">📺</span>Live
-    </button>
-    <button onclick="window.open(window.location.href.split('/').slice(0,-1).join('/')+'/podium.html','_blank')" style="padding:18px 10px;border-radius:12px;border:none;cursor:pointer;background:linear-gradient(135deg,#FF8A00,#FFD166);color:#2a1c00;font-weight:900;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 4px 16px rgba(255,138,0,.35)">
-      <span style="font-size:26px">🏆</span>Podium
-    </button>
+  <div class="acc-sec">Accès rapide — Jour J</div>
+  <div class="acc-jx">
+    <div class="acc-j j-tk" onclick="window.open(window.location.href.split('/').slice(0,-1).join('/')+'/tk9delta.html','_blank')">
+      <div class="ic">⏱</div><div class="lb">Time Keeper</div><div class="sb">Chrono</div><div class="bar"></div>
+    </div>
+    <div class="acc-j j-live" onclick="window.open(window.location.href.split('/').slice(0,-1).join('/')+'/live.html','_blank')">
+      <div class="ic">📺</div><div class="lb">Live</div><div class="sb">Écran public</div><div class="bar"></div>
+    </div>
+    <div class="acc-j j-pod" onclick="window.open(window.location.href.split('/').slice(0,-1).join('/')+'/podium.html','_blank')">
+      <div class="ic">🏆</div><div class="lb">Podium</div><div class="sb">Résultats</div><div class="bar"></div>
+    </div>
   </div>
 </div>
 
@@ -4826,7 +4869,34 @@ function purgeJournal(){
   }catch(e){ alert('Erreur : '+e.message); }
 }
 
+// ★ PREMIUM v1 — Accueil : nom de l'event + progression RÉELLE des 5 étapes.
+function _accueilRefresh(){
+  try{
+    var acc=document.getElementById('accueil'); if(!acc) return;
+    // Nom de l'event (config) pour le bandeau
+    var nom=((document.getElementById('ev-nom')||{}).value||'').trim() || 'BOX CREW';
+    var nEl=document.getElementById('acc-event-name'); if(nEl) nEl.textContent=nom;
+    // État réel de chaque étape
+    var hasCfg  = !!((document.getElementById('ev-nom')||{}).value||'').trim();
+    var hasWods = !!(typeof WODS!=='undefined' && WODS && WODS.length);
+    var hasCats = !!(typeof CATEGORIES!=='undefined' && CATEGORIES && CATEGORIES.length
+                     && CATEGORIES.some(function(c){ return c && c.teams && c.teams.length; }));
+    var hasBen  = !!(typeof BENEVOLES!=='undefined' && BENEVOLES && BENEVOLES.length);
+    var hasPub  = !!(typeof HEATS_RESULT!=='undefined' && HEATS_RESULT && HEATS_RESULT.length);
+    var done=[hasCfg,hasWods,hasCats,hasBen,hasPub];
+    var n=0;
+    for(var i=0;i<5;i++){
+      if(done[i]) n++;
+      var st=document.getElementById('acc-step-'+(i+1));
+      if(st){ if(done[i]) st.classList.add('done'); else st.classList.remove('done'); }
+    }
+    var pc=document.getElementById('acc-prog-count'); if(pc) pc.textContent=n+'/5';
+  }catch(e){ /* l'accueil ne doit jamais planter */ }
+}
+window._accueilRefresh=_accueilRefresh;
+
 function show(id,btn){
+  if(id==='accueil') setTimeout(_accueilRefresh,0);
   if(id==='sponsors' && typeof loadSponsors==='function'){ setTimeout(loadSponsors,0); }
   // ★ BANDE PASSANTE : quitter l'onglet Classement admin coupe ses listeners Firebase
   //   (sinon ils restaient ouverts et re-téléchargeaient à chaque tap de juge, en arrière-plan).
@@ -5188,6 +5258,7 @@ function printMateriel(){
 function reactiveUpdate(){try{
   safeCall(updateHeader,"updateHeader");
   safeCall(renderAccueilView,"renderAccueilView");
+  safeCall(_accueilRefresh,"_accueilRefresh");
   safeCall(renderBenView,"renderBenView");
   safeCall(renderJourView,"renderJourView");
   safeCall(updateSlotCounts,"updateSlotCounts");
