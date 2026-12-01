@@ -3190,21 +3190,30 @@ function _seamlessEndOfHeat(zone, hid){
     var needsSync = typ==='coupure' && sec>0 && doneWodName && _otherHasHeats;
 
     if(sec>0 && !needsSync){
-      // ÉTAPE 1 (instantanée, locale) : démarrer le tick visuel IH
+      // ★ FIX FIABILITÉ (bug « heat bloqué en live + IH active ») : on écrit le statut
+      //   DONE EN PREMIER, de façon synchrone, AVANT de lancer l'IH. Avant, le DONE
+      //   passait dans un setTimeout APRÈS startInterheat ; si autoValidateHeat
+      //   traînait ou qu'une écriture Firebase se perdait, l'IH partait mais le statut
+      //   restait « live » → le live se figeait. Le statut est maintenant la 1re chose
+      //   écrite, donc il ne peut plus être « sauté » par la suite.
+      setStatus(hid,'done');
+      zoneState[zone]._lastDoneHid=hid;
+      zoneState[zone].selected=hid;
+      // ÉTAPE 2 : démarrer le tick visuel IH
       startInterheat(zone, sec, typ, lbl);
-      // ÉTAPE 2 (async, arrière-plan) : valider scores + status Firebase
-      // Le timer local tourne déjà → l'utilisateur ne voit rien.
+      // ÉTAPE 3 (async) : valider les scores non saisis + publier zoneSync.
+      //   autoValidateHeat peut être long/fragile → il ne gate plus le DONE.
       setTimeout(function(){
         try {
           if(AUTO_VALIDATE_ON_DONE) autoValidateHeat(hid);
-          setStatus(hid,'done');
-          zoneState[zone]._lastDoneHid=hid;
-          zoneState[zone].selected=hid;
           tkLog('DONE','Heat '+hid+' Z'+zone+' terminé','ok');
           publishZoneSync(zone);
           drawZone(zone);
         } catch(e){}
       }, 0);
+      // ★ GARDE-FOU : 2 s plus tard, re-vérifier que le statut est bien « done » en
+      //   ligne (au cas où une écriture concurrente l'aurait réécrit) et le ré-appliquer.
+      _ensureHeatDone(hid, zone);
       return;
     }
 
@@ -3219,6 +3228,28 @@ function _seamlessEndOfHeat(zone, hid){
   // L'affichage "🏁 FIN" qu'on a posé en haut reste visible jusqu'à ce que
   // updateZoneTimer écrive autre chose (heat suivant lancé).
   zoneTimecap(zone);
+}
+
+// ★ GARDE-FOU DONE : après qu'un heat est passé en « done », on revérifie 2 s plus tard
+//   que le statut en ligne est bien « done ». Si une écriture concurrente (autre onglet
+//   TK, latence, re-sync) l'a remis sur live/timecap, on le ré-applique. Idempotent et
+//   sans effet de bord si tout est déjà correct.
+function _ensureHeatDone(hid, zone){
+  if(!hid) return;
+  try{
+    setTimeout(function(){
+      try{
+        dbRef('statuses/'+hid).once('value').then(function(snap){
+          var cur=snap && snap.val ? snap.val() : null;
+          var st=(cur && typeof cur==='object') ? cur.status : cur;
+          if(st!=='done'){
+            setStatus(hid,'done');
+            tkLog('DONE','Garde-fou : statut '+hid+' re-forcé à done (était '+st+')','warn');
+          }
+        }).catch(function(){});
+      }catch(e){}
+    }, 2000);
+  }catch(e){}
 }
 
 function zoneTimecap(zone){
@@ -3499,11 +3530,14 @@ function zoneDone(zone){
   var hid=currentHeat(zone)||zoneSelectedHeat(zone);
   if(hid){
     /* ★ SONS RETIRÉS : pas de son de fin (seul l'appel juge garde un son) */
-    if(AUTO_VALIDATE_ON_DONE) autoValidateHeat(hid);
+    // ★ FIX FIABILITÉ : statut DONE écrit EN PREMIER (avant autoValidateHeat qui peut
+    //   être long/fragile), pour qu'il ne puisse plus être sauté. Puis validation + IH.
     setStatus(hid,'done');
-    tkLog('DONE','Heat '+hid+' Z'+zone+' terminé','ok');
     zoneState[zone]._lastDoneHid=hid;
     zoneState[zone].selected=hid;
+    if(AUTO_VALIDATE_ON_DONE){ try{ autoValidateHeat(hid); }catch(e){} }
+    tkLog('DONE','Heat '+hid+' Z'+zone+' terminé','ok');
+    _ensureHeatDone(hid, zone);
     if(AUTO){
       var delay = getInterHeatDelay(zone, hid);
       zoneState[zone].ihRem=Math.max(parseInt(delay.seconds,10)||0, AUTO_COUNTDOWN_SECS);

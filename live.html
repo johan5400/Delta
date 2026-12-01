@@ -1104,6 +1104,25 @@ function getSc(hid,h,ln){
 }
 
 // ════ HEAT ACTIF ════
+// ★ AUTO-DÉBLOCAGE : un heat dont le statut est resté coincé sur « live »/« timecap »
+//   alors qu'une pause inter-heat tourne déjà (le TK a lancé l'IH mais l'écriture
+//   « done » s'est perdue) ne doit pas figer le live. On le considère TERMINÉ s'il est
+//   largement au-delà de son cap (cap + 15 s de marge) et qu'une IH est active sur la zone.
+function _heatStuckOver(h,zone){
+  try{
+    if(!h) return false;
+    var st=h.status||'pending';
+    if(st!=='live' && st!=='timecap') return false;
+    var ih=IH[String(zone)];
+    var ihActive = ih && ih.active && (ih.target>(now()-4000));
+    if(!ihActive) return false;              // on ne débloque QUE si une IH tourne
+    var ts=h.startTimestamp||0; if(!ts) return false;
+    var cap=(typeof wodCapSec==='function')?wodCapSec(h.wodInfo||{}):0;
+    if(!(cap>0)) return false;               // sans cap connu, on ne devine pas
+    var elapsed=(now()-ts)/1000;
+    return elapsed >= cap+15;                // franchement fini → considéré terminé
+  }catch(e){ return false; }
+}
 function getHeat(zone){
   var zs=ZSYNC['z'+zone]||ZSYNC[String(zone)]||null;
   if(zs){
@@ -1118,6 +1137,8 @@ function getHeat(zone){
       var phs=ph.status||'pending';
       // Ne pas rester bloqué sur un heat done — passer au fallback
       if(phs==='done') continue;
+      // ★ Ni sur un heat coincé en live/timecap alors qu'une IH tourne (statut done perdu)
+      if(_heatStuckOver(ph,zone)) continue;
       return{id:pref[i],h:ph};
     }
     // nextHeatId depuis ZSYNC si le heat courant est done
@@ -1134,6 +1155,9 @@ function getHeat(zone){
     var h=HEATS[hid];if(!h)return;
     if((parseInt(h.catZone!=null?h.catZone:h.zone)||1)!==zone)return;
     var p=P[h.status]!=null?P[h.status]:99;
+    // ★ Heat coincé en live/timecap pendant une IH → le rétrograder comme « done » pour
+    //   qu'il ne capte plus la priorité et laisse le heat suivant passer.
+    if(_heatStuckOver(h,zone)) p=9;
     var n=parseInt(String(hid).replace(/\D/g,''))||0;
     // Priorité statut, puis le plus petit numéro (prochain dans l'ordre)
     if(p<bp||(p===bp&&n<bn)){bp=p;bn=n;best=hid;}
@@ -2977,7 +3001,20 @@ function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
     // LIGNE 3 :       | chips mouvements       |
     // ★ Plus de badge texte « LEADER » : le 1er est déjà clairement marqué par le cadre
     //   vert (.tc.lead) + sa bordure. Évite le doublon cadre vert + « LEADER » + couronne.
+    // ★ RETARD AU 1er (demande chef) — réactivé : chaque équipe montre son « − X reps »
+    //   (ou écart en cals/kg/temps selon le format) sur le 1er de SON groupe. Le leader
+    //   du groupe n'affiche rien. gapText() gère déjà tous les formats.
     var gapBadge='';
+    try{
+      var _gLead=_grpLead[e._catGroup||'__main__']||lead;
+      if(_gLead && _gLead!==e){
+        var _gTxt=gapText(e,_gLead,w,st);
+        if(_gTxt && _gTxt!=='LEADER'){
+          var _gCls = (_gTxt==='ÉGALITÉ') ? 'mini' : 'mini gap';
+          gapBadge='<span class="'+_gCls+'">'+_gTxt+'</span>';
+        }
+      }
+    }catch(e2){ gapBadge=''; }
     // ★ ETA supprimé de l'affichage
     // ★ Médailles UNIQUEMENT quand le heat est terminé (classement figé).
     //   Pendant live/pre/timecap : classement dynamique → on garde un chiffre lisible.
