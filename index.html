@@ -5961,16 +5961,20 @@ function updateSlotCounts(){
   var grid=document.getElementById("slot-day-grid");
   if(!grid)return;
   var combos=[
-    {slot:"Matin",     j:"1", lbl:"🌅 Matin J1",   col:"#1E88E5"},
-    {slot:"Matin",     j:"2", lbl:"🌅 Matin J2",   col:"#1976D2"},
-    {slot:"Matin",     j:"12",lbl:"🌅 Matin J1+J2",col:"#283593"},
-    {slot:"Après-Midi",j:"1", lbl:"☀️ A-M J1",    col:"#00695C"},
-    {slot:"Après-Midi",j:"2", lbl:"☀️ A-M J2",    col:"#00796B"},
-    {slot:"Après-Midi",j:"12",lbl:"☀️ A-M J1+J2", col:"#004D40"},
-    {slot:"Journée",   j:"1", lbl:"🌞 Journée J1", col:"#4A148C"},
-    {slot:"Journée",   j:"2", lbl:"🌞 Journée J2", col:"#6A1B9A"},
-    {slot:"Journée",   j:"12",lbl:"🌞 Jour. J1+J2",col:"#311B92"},
+    {slot:"Matin",     j:"1", lbl:"🌅 Matin J1"},
+    {slot:"Matin",     j:"2", lbl:"🌅 Matin J2"},
+    {slot:"Matin",     j:"12",lbl:"🌅 Matin J1+J2"},
+    {slot:"Après-Midi",j:"1", lbl:"☀️ A-M J1"},
+    {slot:"Après-Midi",j:"2", lbl:"☀️ A-M J2"},
+    {slot:"Après-Midi",j:"12",lbl:"☀️ A-M J1+J2"},
+    {slot:"Journée",   j:"1", lbl:"🌞 Journée J1"},
+    {slot:"Journée",   j:"2", lbl:"🌞 Journée J2"},
+    {slot:"Journée",   j:"12",lbl:"🌞 Jour. J1+J2"},
   ];
+  // ★ FEU TRICOLORE — chaque case colorée selon le remplissage vs postes à couvrir.
+  //   Besoin par jour = _neededPostes(), réparti sur les 3 créneaux horaires → cible par case.
+  var _need = (typeof _neededPostes==='function') ? _neededPostes() : 12;
+  var _cible = Math.max(1, Math.ceil(_need/3));
   grid.innerHTML=combos.map(function(c){
     var n=BENEVOLES.filter(function(b){
       if(c.j==="1")return b.slotJ1?b.slotJ1===c.slot:(b.jours!=="2"&&b.slot===c.slot);
@@ -5979,11 +5983,23 @@ function updateSlotCounts(){
       var s1=b.slotJ1||b.slot,s2=b.slotJ2||b.slot;
       return s1===c.slot&&s2===c.slot&&benOnDay(b,1)&&benOnDay(b,2);
     }).length;
-    var alpha=n===0?'opacity:.3;filter:saturate(0)':'';
-    return'<div style="background:'+c.col+';border-radius:9px;padding:11px 6px;text-align:center;cursor:default;'+alpha+'">'
-      +'<div style="font-size:9px;color:rgba(255,255,255,.9);font-weight:700;margin-bottom:5px;letter-spacing:.2px">'+c.lbl+'</div>'
-      +'<div style="font-size:26px;font-weight:900;color:#fff;line-height:1">'+n+'</div>'
-      +'<div style="font-size:8px;color:rgba(255,255,255,.65);margin-top:3px">'+(n===1?'bénévole':'bénévoles')+'</div>'
+    // Couleur : les cases "J1" et "J2" se comparent à la cible (manque de juges) ;
+    // les cases "J1+J2" sont un renfort additif → neutre si vide, vert dès qu'il y en a.
+    var bg, bar, txt='#fff', isGap=(c.j==="1"||c.j==="2");
+    if(isGap){
+      var pct = n/_cible;
+      if(pct>=1){ bg='linear-gradient(135deg,#0E9F6E,#057A55)'; }       // 🟢 complet
+      else if(pct>=0.5){ bg='linear-gradient(135deg,#FF8A00,#F05A1F)'; } // 🟠 limite
+      else { bg='linear-gradient(135deg,#F0533A,#C81E1E)'; }            // 🔴 manque
+    } else {
+      bg = n>0 ? 'linear-gradient(135deg,#0E9F6E,#057A55)' : '#EEF2F8';
+      if(n===0) txt='#9fb0c8';
+    }
+    var sub = isGap ? (n+' / '+_cible) : (n===1?'bénévole':'bénévoles');
+    return'<div style="background:'+bg+';border-radius:12px;padding:11px 6px;text-align:center;cursor:default">'
+      +'<div style="font-size:9px;color:'+(txt==='#fff'?'rgba(255,255,255,.92)':'#8191a8')+';font-weight:700;margin-bottom:5px;letter-spacing:.2px">'+c.lbl+'</div>'
+      +'<div style="font-family:var(--ff);font-size:26px;font-weight:900;color:'+txt+';line-height:1">'+n+'</div>'
+      +'<div style="font-size:8px;color:'+(txt==='#fff'?'rgba(255,255,255,.7)':'#aeb6c4')+';margin-top:3px">'+sub+'</div>'
       +'</div>';
   }).join("");
   // Compteurs jours
@@ -11210,6 +11226,11 @@ function restoreFromFirebaseBackup(_db){
     safeCall(renderProgWodsList,"renderProgWodsList");
     safeCall(renderZonesSynoptic,"renderZonesSynoptic");
     safeCall(renderPlanningCF,"renderPlanningCF");
+    // ★ FIX : après restauration des bénévoles depuis Firebase, rafraîchir aussi la grille
+    //   « Créneaux bénévoles » de Config et le mini-résumé (sinon ils restaient à l'ancienne valeur).
+    safeCall(updateSlotCounts,"updateSlotCounts");
+    safeCall(_cfgMiniRefresh,"_cfgMiniRefresh");
+    safeCall(_accueilRefresh,"_accueilRefresh");
     return source;
   }).catch(function(err){
     console.warn('restoreFromFirebaseBackup:', err && err.message ? err.message : err);
