@@ -5274,14 +5274,14 @@ function reactiveUpdate(){try{
   safeCall(renderBenView,"renderBenView");
   safeCall(renderJourView,"renderJourView");
   safeCall(updateSlotCounts,"updateSlotCounts");
-  // ★ FIX : rafraîchir la couverture effectifs (sinon reste à 0 si les bénévoles
-  //   sont chargés depuis Firebase APRÈS le 1er affichage du widget)
-  safeCall(updateConfigRenfortAlert,"updateConfigRenfortAlert");
   if(typeof renderCategories!=="function") renderCategories=function(){if(typeof renderCatGrid==="function")renderCatGrid();};
   if(typeof renderCategories!=="function") renderCategories=function(){if(typeof renderCatGrid==="function")renderCatGrid();};
   safeCall(renderCategories,"renderCategories"); safeCall(renderCatPresets,"renderCatPresets"); safeCall(renderOrdreGlobal,"renderOrdreGlobal"); safeCall(renderZonesSynoptic,"renderZonesSynoptic"); safeCall(renderZonesSynoptic,"renderZonesSynoptic");
   safeCall(renderZonesList,"renderZonesList");
   if(RESULT){RESULT=computePlanning();safeCall(renderPlanningView,"renderPlanningView");safeCall(renderCoverageAlerts,"renderCoverageAlerts");}
+  // ★ FIX : rafraîchir la couverture effectifs APRÈS le recalcul de RESULT, pour qu'elle
+  //   lise toujours le planning à jour (bénévoles chargés depuis Firebase, absent togglé…).
+  safeCall(updateConfigRenfortAlert,"updateConfigRenfortAlert");
   safeCall(renderTimeline2,"renderTimeline2");
   // ★ RECALCUL AUTO DES HORAIRES : à chaque changement, recalcule les horaires de
   //   tous les WOD/heats et rafraîchit le synoptique s'il est affiché.
@@ -6096,6 +6096,10 @@ function generateAll(){
   setTimeout(function(){
     RESULT=computePlanning();
     renderPlanningView();renderCoverageAlerts();renderAccueilView();
+    // ★ FIX : rafraîchir la couverture effectifs + la grille créneaux (feu tricolore)
+    //   dans Config dès que le planning est généré — sinon le bloc reste "à générer".
+    safeCall(updateConfigRenfortAlert,"updateConfigRenfortAlert");
+    safeCall(updateSlotCounts,"updateSlotCounts");
     var t1=Object.values(RESULT.day1.assignCount).reduce(function(a,b){return a+b;},0);
     var t2=Object.values(RESULT.day2.assignCount).reduce(function(a,b){return a+b;},0);
     var genMsg="✅ J1: "+RESULT.day1.globalSlots.length+" rot·"+t1+" aff. — J2: "+RESULT.day2.globalSlots.length+" rot·"+t2+" aff.";
