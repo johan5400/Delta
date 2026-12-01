@@ -1071,7 +1071,6 @@ function checkPassword(){
     <div class="tile span3">
       <div class="tt"><div class="ti">👥</div><div><div class="tx">Créneaux bénévoles</div><div class="ts">9 combinaisons</div></div></div>
       <div id="slot-day-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px"></div>
-      <div id="config-renfort-alert" style="margin-bottom:8px"></div>
       <div style="border-top:1px solid var(--brd);padding-top:10px">
         <div style="font-size:9px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">Total présents par jour</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
@@ -19351,8 +19350,8 @@ function updateConfigRenfortAlert(){
       pct = rc.pct;
       ok = rc.missing===0;
       line = ok
-        ? rc.totalStations+' postes couverts ✅'
-        : rc.stationsOk+'/'+rc.totalStations+' postes couverts · ⚠ '+rc.missing+' juge'+(rc.missing>1?'s':'')+' manquant'+(rc.missing>1?'s':'');
+        ? rc.totalStations+' stations jugées ✅'
+        : rc.stationsOk+'/'+rc.totalStations+' stations jugées · ⚠ '+rc.missing+' juge'+(rc.missing>1?'s':'')+' manquant'+(rc.missing>1?'s':'');
       detail = 'd\'après le planning généré (pauses & relais inclus)';
     }else{
       // Pas encore de planning → on n'invente pas de besoin, on invite à générer
@@ -19373,7 +19372,10 @@ function updateConfigRenfortAlert(){
       +'<div style="font-size:9px;color:#8191a8;margin-top:5px">'+detail+'</div>'
       +'</div>');
   });
-  el.innerHTML='<div style="font-size:10px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">📊 Couverture effectifs'+(anyReal?' <span style="color:#2E7D32">· réelle</span>':' <span style="color:#8191a8">· à générer</span>')+'</div>'+rows.join("");
+  var footer = anyReal
+    ? '<div style="font-size:9px;color:#8191a8;margin-top:2px;line-height:1.4">ℹ️ 1 <b>station</b> = 1 épreuve à juger (Snatch, Box Jumps…). Elles ne tournent pas toutes en même temps : le planning fait pauser &amp; tourner les juges, donc il en faut moins que le nombre de stations.</div>'
+    : '';
+  el.innerHTML='<div style="font-size:10px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">📊 Couverture effectifs'+(anyReal?' <span style="color:#2E7D32">· réelle</span>':' <span style="color:#8191a8">· à générer</span>')+'</div>'+rows.join("")+footer;
 }
 
 // ═══════════════════════════════════════
