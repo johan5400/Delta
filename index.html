@@ -952,223 +952,216 @@ function checkPassword(){
 <!-- CONFIG -->
 
 <div id="config" class="sheet">
-<div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid var(--brd2)">
-  <div style="flex:1">
-    <div style="font-size:20px;font-weight:900;color:var(--ink);letter-spacing:.3px">⚙️ Configuration</div>
-    <div style="font-size:11px;color:var(--ink3);margin-top:3px;font-weight:600">Événement · Horaires · Zones · Options</div>
+<!-- ══ CONFIG — refonte bento (clair, BOX CREW) · aucun id/onclick modifié ══ -->
+<style>
+  #config .cfg-wrap{max-width:1000px;margin:0 auto;padding-bottom:40px}
+  /* header + mini-résumé */
+  #config .cfg-head{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--brd);border-radius:20px;padding:18px 22px;margin-bottom:16px;box-shadow:0 6px 22px rgba(15,28,46,.06)}
+  #config .cfg-head .ic{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--fire),var(--ember));display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0;box-shadow:0 6px 18px rgba(232,66,26,.4)}
+  #config .cfg-head .t{font-size:22px;font-weight:800;letter-spacing:-.3px;line-height:1;color:var(--ink)}
+  #config .cfg-head .s{font-size:12px;color:var(--ink3);margin-top:4px}
+  #config .cfg-mini{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+  #config .cfg-m{text-align:center;padding:8px 14px;background:var(--field,#F4F7FB);border-radius:12px;min-width:62px}
+  #config .cfg-m .mv{font-family:var(--ff);font-size:22px;line-height:1;color:var(--ink)}
+  #config .cfg-m .ml{font-size:9px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+  /* bento */
+  #config .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+  #config .tile{background:#fff;border:1px solid var(--brd);border-radius:20px;padding:20px 22px;box-shadow:0 6px 22px rgba(15,28,46,.06)}
+  #config .span6{grid-column:span 6}#config .span4{grid-column:span 4}#config .span3{grid-column:span 3}#config .span2{grid-column:span 2}
+  #config .tt{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+  #config .tt .ti{width:30px;height:30px;border-radius:9px;background:var(--field,#F4F7FB);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+  #config .tt .tx{font-size:14px;font-weight:800;letter-spacing:-.2px;color:var(--ink)}
+  #config .tt .ts{font-size:11px;color:var(--ink3);font-weight:500}
+  #config .cfg-sub{background:var(--field,#F4F7FB);border-radius:14px;padding:16px;margin-top:14px}
+  #config .cfg-sub-lbl{font-size:10px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+  #config .cfg-zone{background:var(--field,#F4F7FB);border-radius:14px;padding:14px;margin-bottom:10px;position:relative;overflow:hidden}
+  #config .cfg-zone:last-child{margin-bottom:0}
+  #config .cfg-zone::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--fire),var(--ember))}
+  #config .cfg-zone-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;color:var(--ink2)}
+  #config .cfg-btn-fire{background:linear-gradient(135deg,var(--fire),var(--ember))!important;color:#fff!important;border:none!important;box-shadow:0 5px 14px rgba(232,66,26,.3)!important}
+  #config .cfg-tool{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--brd)}
+  #config .cfg-tool:first-of-type{border-top:none}
+  #config .cfg-tool .tl{flex:1;min-width:160px}
+  #config .cfg-tool .tl b{font-size:12.5px;color:var(--ink)}
+  #config .cfg-tool .tl span{display:block;font-size:10px;color:var(--ink3);margin-top:1px}
+  #config .cfg-logo-prev{width:72px;height:72px;border-radius:12px;border:1.5px dashed var(--brd2);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+  @media(max-width:860px){#config .span4,#config .span3,#config .span2{grid-column:span 6}}
+</style>
+<div class="cfg-wrap">
+
+  <!-- Header + mini-résumé (valeurs réelles via _cfgMiniRefresh) -->
+  <div class="cfg-head">
+    <div class="ic">⚙️</div>
+    <div>
+      <div class="t">Configuration</div>
+      <div class="s">Tout le réglage de ta compétition, en un seul écran</div>
+    </div>
+    <div class="cfg-mini">
+      <div class="cfg-m"><div class="mv" id="cfg-mini-jours">1</div><div class="ml">Jours</div></div>
+      <div class="cfg-m"><div class="mv" id="cfg-mini-zones">2</div><div class="ml">Zones</div></div>
+      <div class="cfg-m"><div class="mv" id="cfg-mini-benev">0</div><div class="ml">Bénév.</div></div>
+    </div>
   </div>
-</div>
-<div style="max-width:900px;margin:0 auto;padding-bottom:40px">
-  <div class="sh-section-title">📌 Informations événement</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" class="cfg-grid">
-    <div class="card" style="grid-column:1/-1">
+
+  <div class="bento">
+
+    <!-- ÉVÉNEMENT (grand) -->
+    <div class="tile span4">
+      <div class="tt"><div class="ti">📌</div><div><div class="tx">Événement</div><div class="ts">Nom, dates, lieu, responsable</div></div></div>
       <div class="form-row">
         <div class="form-group" style="flex:2"><label>Nom</label><input id="ev-nom" value="" oninput="reactiveUpdate()"></div>
-        <div class="form-group"><label>📅 Jour 1</label><input id="ev-date1" type="date" value="" oninput="reactiveUpdate()"></div>
-        <div class="form-group"><label>📅 Jour 2</label><input id="ev-date2" type="date" value="" oninput="reactiveUpdate()"></div>
-
+        <div class="form-group"><label>Lieu</label><input id="ev-lieu" placeholder="Zone K, Toul..." oninput="reactiveUpdate()"></div>
       </div>
       <div class="form-row">
-        <div class="form-group" style="flex:2"><label>Lieu</label><input id="ev-lieu" placeholder="Zone K, Toul..." oninput="reactiveUpdate()"></div>
+        <div class="form-group"><label>📅 Jour 1</label><input id="ev-date1" type="date" value="" oninput="reactiveUpdate()"></div>
+        <div class="form-group"><label>📅 Jour 2</label><input id="ev-date2" type="date" value="" oninput="reactiveUpdate()"></div>
         <div class="form-group"><label>Responsable</label><input id="ev-resp" value="" oninput="reactiveUpdate()"></div>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
         <div class="form-group"><label>Email</label><input id="ev-email" type="email" value="" oninput="reactiveUpdate()"></div>
       </div>
-      <!-- Bloc "Type de compétition" (normale / interne) masqué : fonctionnalité "compétition interne" retirée de l'UI.
-           Le mode reste 'normal' par défaut (comp-mode-normal conservé en hidden pour ne pas casser setCompMode/applyState). -->
+      <!-- radios comp-mode masqués conservés -->
       <div style="display:none">
         <input type="radio" name="comp-mode" id="comp-mode-normal" value="normal" checked>
         <input type="radio" name="comp-mode" id="comp-mode-interne" value="interne">
       </div>
-      <div style="background:#F0F9FF;border-radius:8px;padding:12px;border:1px solid #1E88E533;margin-top:2px">
-        <div style="font-size:10px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px">⏰ Horaires compétition</div>
-        <div style="display:flex;gap:4px;background:#F0F9FF;border:1px solid #ddd;border-radius:8px;padding:3px;margin-bottom:10px;width:fit-content">
-          <button id="comp-day1-btn" class="day-btn active" onclick="setCompDay(1)">📅 Jour 1</button>
-          <button id="comp-day2-btn" class="day-btn" onclick="setCompDay(2)">📅 Jour 2</button>
-        </div>
-        <div id="comp-day1-panel">
-          <div class="form-row" style="margin-bottom:0">
-            <div class="form-group"><label>🏁 Début J1</label><input id="comp-start" type="time" value="08:00" oninput="reactiveUpdate();renderTimeline()"></div>
-            <div class="form-group"><label>🏁 Fin J1</label><input id="comp-end" type="time" value="18:00" oninput="reactiveUpdate();renderTimeline()"></div>
-            <div class="form-group"><label title="Durée du compte à rebours affiché sur le live avant le début du Jour 1">⏳ Countdown J1 (min)</label><input id="countdown-day1" type="number" min="1" max="60" value="10" style="width:100%" oninput="saveCountdownDuration(1)" onchange="saveCountdownDuration(1)" placeholder="10"></div>
-          </div>
-        </div>
-        <div id="comp-day2-panel" style="display:none">
-          <div class="form-row" style="margin-bottom:0">
-            <div class="form-group"><label>🏁 Début J2</label><input id="comp-start2" type="time" value="08:00" oninput="reactiveUpdate();renderTimeline2()"></div>
-            <div class="form-group"><label>🏁 Fin J2</label><input id="comp-end2" type="time" value="17:00" oninput="reactiveUpdate();renderTimeline2()"></div>
-            <div class="form-group"><label title="Durée du compte à rebours affiché sur le live avant le début du Jour 2">⏳ Countdown J2 (min)</label><input id="countdown-day2" type="number" min="1" max="60" value="10" style="width:100%" oninput="saveCountdownDuration(2)" onchange="saveCountdownDuration(2)" placeholder="10"></div>
-          </div>
-        </div>
+    </div>
 
+    <!-- HORAIRES (colonne droite) -->
+    <div class="tile span2">
+      <div class="tt"><div class="ti">⏰</div><div class="tx">Horaires</div></div>
+      <div style="display:flex;gap:4px;background:#fff;border:1px solid var(--brd2);border-radius:10px;padding:3px;margin-bottom:12px;width:fit-content">
+        <button id="comp-day1-btn" class="day-btn active" onclick="setCompDay(1)">Jour 1</button>
+        <button id="comp-day2-btn" class="day-btn" onclick="setCompDay(2)">Jour 2</button>
       </div>
-
-      <!-- ═══ Logo de la compétition (affiché à la révélation du cooldown sur le live) ═══ -->
-      <div style="background:#FFFBF0;border-radius:8px;padding:12px;border:1px solid #C9970033;margin-top:12px">
-        <div style="font-size:10px;font-weight:800;color:#8a6d00;text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px">🖼️ Logo de la compétition</div>
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-          <div id="complogo-preview-wrap" style="width:96px;height:96px;border-radius:10px;border:1.5px dashed #C9970066;background:#fff url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22><rect width=%226%22 height=%226%22 fill=%22%23f3f3f3%22/><rect x=%226%22 y=%226%22 width=%226%22 height=%226%22 fill=%22%23f3f3f3%22/></svg>');display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto">
-            <img id="complogo-preview" alt="Logo compétition" style="max-width:100%;max-height:100%;object-fit:contain;display:none">
-            <span id="complogo-empty" style="font-size:10px;color:#999;text-align:center;padding:4px;line-height:1.3">Aucun logo<br>déposé</span>
-          </div>
-          <div style="flex:1 1 220px;min-width:200px">
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" id="complogo-pick-btn" class="btn" style="background:#C99700;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px" onclick="document.getElementById('complogo-file').click()">📷 Déposer un logo</button>
-              <button type="button" id="complogo-remove-btn" class="btn" style="display:none;background:#fff;color:#C62828;border:1.5px solid #C6282855;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px" onclick="removeCompLogo()">🗑 Retirer</button>
-            </div>
-            <input type="file" id="complogo-file" accept="image/*" style="display:none" onchange="onCompLogoFileChosen(this)">
-            <div id="complogo-status" style="font-size:11px;color:#8a6d00;margin-top:8px;min-height:14px;font-weight:600"></div>
-            <div style="font-size:10px;color:#999;margin-top:6px;line-height:1.4">Le logo s'affichera à la révélation du compte à rebours de début de journée. Image compressée automatiquement.</div>
-          </div>
-        </div>
+      <div id="comp-day1-panel">
+        <div class="form-group" style="margin-bottom:10px"><label>🏁 Début J1</label><input id="comp-start" type="time" value="08:00" oninput="reactiveUpdate();renderTimeline()"></div>
+        <div class="form-group" style="margin-bottom:10px"><label>🏁 Fin J1</label><input id="comp-end" type="time" value="18:00" oninput="reactiveUpdate();renderTimeline()"></div>
+        <div class="form-group" style="margin-bottom:0"><label title="Durée du compte à rebours affiché sur le live avant le début du Jour 1">⏳ Countdown (min)</label><input id="countdown-day1" type="number" min="1" max="60" value="10" oninput="saveCountdownDuration(1)" onchange="saveCountdownDuration(1)" placeholder="10"></div>
+      </div>
+      <div id="comp-day2-panel" style="display:none">
+        <div class="form-group" style="margin-bottom:10px"><label>🏁 Début J2</label><input id="comp-start2" type="time" value="08:00" oninput="reactiveUpdate();renderTimeline2()"></div>
+        <div class="form-group" style="margin-bottom:10px"><label>🏁 Fin J2</label><input id="comp-end2" type="time" value="17:00" oninput="reactiveUpdate();renderTimeline2()"></div>
+        <div class="form-group" style="margin-bottom:0"><label title="Durée du compte à rebours affiché sur le live avant le début du Jour 2">⏳ Countdown (min)</label><input id="countdown-day2" type="number" min="1" max="60" value="10" oninput="saveCountdownDuration(2)" onchange="saveCountdownDuration(2)" placeholder="10"></div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="sh-card-title">👥 Créneaux & Disponibilités</div>
-      <div style="font-size:11px;color:#666;margin-bottom:10px">Répartition par créneau × jour — 9 combinaisons possibles</div>
-      <div id="slot-day-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px"></div>
-      <div id="config-renfort-alert" style="margin-bottom:8px"></div>
-      <div style="border-top:1px solid #ddd;padding-top:10px">
-        <div style="font-size:9px;font-weight:800;color:#666;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">Total présents par jour</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;text-align:center">
-          <div style="background:#e3f2fd;border:2px solid #90caf9;border-radius:7px;padding:8px">
-            <div style="color:var(--blue);font-weight:900;font-size:10px">📅 Jour 1</div>
-            <div id="count-j1" style="font-size:22px;font-weight:900;color:#1E88E5">—</div>
-          </div>
-          <div style="background:#e8f5e9;border:2px solid #a5d6a7;border-radius:7px;padding:8px">
-            <div style="color:#2E7D32;font-weight:900;font-size:10px">📅 Jour 2</div>
-            <div id="count-j2" style="font-size:22px;font-weight:900;color:#2E7D32">—</div>
-          </div>
-          <div style="background:#f3e5f5;border:1px solid #ce93d8;border-radius:7px;padding:7px">
-            <div style="color:#6A1B9A;font-weight:900;font-size:10px">📅 Les 2</div>
-            <div id="count-j12" style="font-size:22px;font-weight:900;color:#6A1B9A">—</div>
-          </div>
+    <!-- ZONES -->
+    <div class="tile span3">
+      <div class="tt"><div class="ti">🏟️</div><div><div class="tx">Zones</div><div class="ts">Responsables &amp; contacts</div></div></div>
+      <div class="cfg-zone">
+        <div class="cfg-zone-h">Zone 1</div>
+        <div class="form-row" style="margin-bottom:8px">
+          <div class="form-group" style="margin:0;flex:1"><label>Responsable</label><input id="zone1-resp" value="" oninput="reactiveUpdate()" placeholder="Nom"></div>
+          <div class="form-group" style="margin:0;flex:1"><label>Contact</label><input id="zone1-contact" value="zone1@zonek.fr" oninput="reactiveUpdate()" placeholder="Email / Tél."></div>
+        </div>
+        <div class="form-group" style="margin:0"><label>Description</label><input id="zone1-desc" value="" oninput="reactiveUpdate()" placeholder="Ex : Lignes 1-3, côté entrée"></div>
+      </div>
+      <div class="cfg-zone">
+        <div class="cfg-zone-h">Zone 2</div>
+        <div class="form-row" style="margin-bottom:8px">
+          <div class="form-group" style="margin:0;flex:1"><label>Responsable</label><input id="zone2-resp" value="Marie Martin" oninput="reactiveUpdate()" placeholder="Nom"></div>
+          <div class="form-group" style="margin:0;flex:1"><label>Contact</label><input id="zone2-contact" value="zone2@zonek.fr" oninput="reactiveUpdate()" placeholder="Email / Tél."></div>
+        </div>
+        <div class="form-group" style="margin:0"><label>Description</label><input id="zone2-desc" value="" oninput="reactiveUpdate()" placeholder="Ex : Lignes 4-6, côté podium"></div>
+      </div>
+    </div>
 
+    <!-- CRÉNEAUX -->
+    <div class="tile span3">
+      <div class="tt"><div class="ti">👥</div><div><div class="tx">Créneaux bénévoles</div><div class="ts">9 combinaisons</div></div></div>
+      <div id="slot-day-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px"></div>
+      <div id="config-renfort-alert" style="margin-bottom:8px"></div>
+      <div style="border-top:1px solid var(--brd);padding-top:10px">
+        <div style="font-size:9px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">Total présents par jour</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
+          <div style="background:var(--field,#F4F7FB);border-radius:10px;padding:8px">
+            <div style="color:var(--ink3);font-weight:800;font-size:9px;text-transform:uppercase;letter-spacing:.5px">Jour 1</div>
+            <div id="count-j1" style="font-family:var(--ff);font-size:24px;color:var(--ink);line-height:1">—</div>
+          </div>
+          <div style="background:var(--field,#F4F7FB);border-radius:10px;padding:8px">
+            <div style="color:var(--ink3);font-weight:800;font-size:9px;text-transform:uppercase;letter-spacing:.5px">Jour 2</div>
+            <div id="count-j2" style="font-family:var(--ff);font-size:24px;color:var(--ink);line-height:1">—</div>
+          </div>
+          <div style="background:var(--field,#F4F7FB);border-radius:10px;padding:8px">
+            <div style="color:var(--ink3);font-weight:800;font-size:9px;text-transform:uppercase;letter-spacing:.5px">Les 2</div>
+            <div id="count-j12" style="font-family:var(--ff);font-size:24px;color:var(--ink);line-height:1">—</div>
+          </div>
         </div>
       </div>
       <span id="slot-matin-count" style="display:none"></span>
       <span id="slot-aprem-count" style="display:none"></span>
       <span id="slot-journee-count" style="display:none"></span>
     </div>
-    
-    <!-- PIN Accès Juges -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="sh-card-title">🔐 Code PIN — Accès Juges</div>
-      <div style="font-size:11px;color:var(--ink2);margin-bottom:14px;">Ce code PIN est demandé aux juges lors de leur première connexion via <strong>entry.html</strong>. Il protège l&rsquo;accès à l&rsquo;interface de scoring.</div>
-      <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
-        <div style="flex:1;min-width:180px;">
-          <label>Code PIN (4 chiffres)</label>
-          <input id="cfg-judge-pin" type="password" maxlength="4" pattern="[0-9]{4}" placeholder="••••"
-            style="font-family:var(--fm);font-size:24px;letter-spacing:8px;text-align:center;background:#F5F8FF;border:1px solid var(--border2);border-radius:10px;padding:12px;color:var(--ink);outline:none;width:100%;"
-            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)">
+
+    <!-- LOGO (petit) -->
+    <div class="tile span2">
+      <div class="tt"><div class="ti">🖼️</div><div class="tx">Logo</div></div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div id="complogo-preview-wrap" class="cfg-logo-prev">
+          <img id="complogo-preview" alt="Logo compétition" style="max-width:100%;max-height:100%;object-fit:contain;display:none">
+          <span id="complogo-empty" style="font-size:9px;color:#9fb0c8;text-align:center;padding:4px;line-height:1.3">Aucun<br>logo</span>
         </div>
-        <div style="flex:1;min-width:180px;">
-          <label>Confirmer le PIN</label>
-          <input id="cfg-judge-pin2" type="password" maxlength="4" pattern="[0-9]{4}" placeholder="••••"
-            style="font-family:var(--fm);font-size:24px;letter-spacing:8px;text-align:center;background:#F5F8FF;border:1px solid var(--border2);border-radius:10px;padding:12px;color:var(--ink);outline:none;width:100%;"
-            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)">
-        </div>
-        <button onclick="saveJudgePin()" style="padding:12px 24px;background:linear-gradient(135deg,#1565C0,var(--blue));color:#fff;border:none;border-radius:10px;font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;">
-          💾 Enregistrer le PIN
-        </button>
-      </div>
-      <div id="pin-status" style="margin-top:10px;font-size:11px;min-height:18px;"></div>
-      <div style="margin-top:12px;padding:10px 14px;background:rgba(78,159,255,.08);border:1px solid rgba(78,159,255,.2);border-radius:8px;font-size:10px;color:var(--ink2);line-height:1.7;">
-        📌 Le PIN est stocké dans Firebase (<code style="color:var(--blue);">config/judgePin</code>). Les juges le saisissent une seule fois — leur accès est mémorisé pour la journée.
-        <br>🔓 L&rsquo;admin (<code style="color:var(--amber);">index.html</code>) n&rsquo;est jamais soumis au PIN.
-      </div>
-    </div>
-    <div class="card" style="grid-column:1/-1">
-      <div class="sh-card-title">📍 Zones de compétition</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-        <div style="background:rgba(77,166,255,.08);border:1.5px solid #90CAF9;border-radius:10px;padding:14px">
-          <div style="font-size:10px;font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">🏟️ Zone 1</div>
-          <div class="form-row" style="margin-bottom:8px">
-            <div class="form-group" style="margin:0;flex:1"><label>Responsable Zone 1</label><input id="zone1-resp" value="" oninput="reactiveUpdate()" placeholder="Nom du responsable"></div>
-            <div class="form-group" style="margin:0;flex:1"><label>Email / Tél.</label><input id="zone1-contact" value="zone1@zonek.fr" oninput="reactiveUpdate()" placeholder="Contact"></div>
+        <div style="flex:1 1 120px;min-width:120px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="complogo-pick-btn" class="btn cfg-btn-fire" style="padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px" onclick="document.getElementById('complogo-file').click()">📷 Déposer</button>
+            <button type="button" id="complogo-remove-btn" class="btn" style="display:none;background:#fff;color:#C62828;border:1.5px solid #C6282855;padding:9px 12px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px" onclick="removeCompLogo()">🗑</button>
           </div>
-          <div class="form-group" style="margin:0"><label>Description Zone 1</label><input id="zone1-desc" value="" oninput="reactiveUpdate()" placeholder="Ex: Lignes 1-3, côté entrée"></div>
-        </div>
-        <div style="background:rgba(0,229,160,.07);border:1.5px solid #A5D6A7;border-radius:10px;padding:14px">
-          <div style="font-size:10px;font-weight:900;color:#2E7D32;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">🏟️ Zone 2</div>
-          <div class="form-row" style="margin-bottom:8px">
-            <div class="form-group" style="margin:0;flex:1"><label>Responsable Zone 2</label><input id="zone2-resp" value="Marie Martin" oninput="reactiveUpdate()" placeholder="Nom du responsable"></div>
-            <div class="form-group" style="margin:0;flex:1"><label>Email / Tél.</label><input id="zone2-contact" value="zone2@zonek.fr" oninput="reactiveUpdate()" placeholder="Contact"></div>
-          </div>
-          <div class="form-group" style="margin:0"><label>Description Zone 2</label><input id="zone2-desc" value="" oninput="reactiveUpdate()" placeholder="Ex: Lignes 4-6, côté podium"></div>
+          <input type="file" id="complogo-file" accept="image/*" style="display:none" onchange="onCompLogoFileChosen(this)">
+          <div id="complogo-status" style="font-size:11px;color:var(--ink3);margin-top:8px;min-height:14px;font-weight:600"></div>
         </div>
       </div>
+      <div style="font-size:10px;color:var(--ink3);margin-top:10px;line-height:1.4">S'affiche à la révélation du compte à rebours de début de journée. Compressé automatiquement.</div>
     </div>
 
-    <!-- SAUVEGARDE / RESTAURATION DE LA CONFIGURATION (QW1) -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="sh-card-title">💾 Sauvegarde de la configuration</div>
-      <div style="font-size:11px;color:var(--ink2);margin-bottom:14px">Exportez toute la compétition dans un fichier (événement, catégories, WODs, bénévoles, zones) ou restaurez-la depuis une sauvegarde.</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <button type="button" class="btn btn-blue" onclick="exportData()" style="font-size:12px;font-weight:800;padding:10px 18px">💾 Exporter la configuration</button>
-        <button type="button" class="btn btn-dark" onclick="(function(){var i=document.getElementById('cfg-import-file');if(i){i.value='';i.click();}})()" style="font-size:12px;font-weight:800;padding:10px 18px">📂 Importer une configuration</button>
+    <!-- OUTILS -->
+    <div class="tile span4">
+      <div class="tt"><div class="ti">🛠️</div><div><div class="tx">Outils</div><div class="ts">Sauvegarde &amp; synchronisation</div></div></div>
+      <div class="cfg-tool">
+        <div class="tl"><b>Sauvegarde de la configuration</b><span>Exporte ou restaure toute la compétition</span></div>
+        <button type="button" class="btn cfg-btn-fire" onclick="exportData()" style="font-size:12px;font-weight:800;padding:10px 16px;border-radius:10px;cursor:pointer">💾 Exporter</button>
+        <button type="button" class="btn" onclick="(function(){var i=document.getElementById('cfg-import-file');if(i){i.value='';i.click();}})()" style="font-size:12px;font-weight:800;padding:10px 16px;border-radius:10px;cursor:pointer;background:var(--field,#F4F7FB);color:var(--ink2);border:1px solid var(--brd)">📂 Importer</button>
         <input id="cfg-import-file" type="file" accept=".json,application/json" style="display:none" onchange="if(confirm('Importer une configuration va REMPLACER la compétition actuelle (catégories, WODs, bénévoles...). Les scores en cours ne sont pas concernés.\n\nContinuer ?')){importData(event);}else{this.value='';}">
       </div>
-      <div style="font-size:10px;color:var(--ink3);margin-top:10px;line-height:1.6">Réutilise une édition précédente ou prépare une nouvelle compétition à partir d&rsquo;une sauvegarde.</div>
-    </div>
-
-    <div class="card" style="grid-column:1/-1;background:#F0F9FF;border-color:#1E88E533">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-        <div style="flex:1">
-          <div style="font-size:14px;font-weight:800;margin-bottom:3px">⚡ Générer le planning (tous jours)</div>
-          <div style="font-size:11px;color:#777">Toutes stations couvertes · absences · préférences · athlètes-juges · renfort</div>
-        </div>
-      <div id="gen-status" style="margin-top:9px;display:none"></div>
-
-    <!-- CARD JSONBin API -->
-    <div class="card" style="grid-column:1/-1">
-      <div class="sh-card-title">🔄 Sync QR Codes · JSONBin API</div>
-      <div style="font-size:11px;color:var(--ink2);margin-bottom:12px">Clé API pour activer les QR codes dynamiques (bénévoles voient leur planning en temps réel)</div>
-
-      <!-- État verrouillé -->
-      <div id="cfg-jsonbin-locked" style="display:flex;align-items:center;gap:12px;background:#F8FAFF;border:2px dashed #E2E8F0;border-radius:10px;padding:12px 16px">
-        <span style="font-size:22px">🔒</span>
-        <div style="flex:1">
-          <div style="font-size:12px;font-weight:800;color:#1A3A6B">Accès administrateur requis</div>
-          <div style="font-size:10px;color:var(--ink2);margin-top:2px">Entrez le mot de passe pour accéder à la configuration API</div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <div id="cfg-sync-badge" style="font-size:10px;color:#6A84A0">⚪ Non configuré</div>
-          <button onclick="unlockAPIConfig()" class="btn btn-dark" style="font-size:11px;padding:6px 14px">🔑 Déverrouiller</button>
+      <div class="cfg-tool">
+        <div class="tl"><b>Sync QR codes · JSONBin</b><span>QR dynamiques — les bénévoles voient leur planning en temps réel</span></div>
+        <!-- État verrouillé (badge + bouton) : masqué quand on déverrouille -->
+        <div id="cfg-jsonbin-locked" style="display:flex;align-items:center;gap:10px">
+          <div id="cfg-sync-badge" style="font-size:10px;color:var(--ink3)">⚪ Non configuré</div>
+          <button onclick="unlockAPIConfig()" class="btn" style="font-size:11px;padding:9px 14px;border-radius:10px;cursor:pointer;background:var(--field,#F4F7FB);color:var(--ink2);border:1px solid var(--brd)">🔑 Déverrouiller</button>
         </div>
       </div>
-
-      <!-- État déverrouillé -->
-      <div id="cfg-jsonbin-unlocked" style="display:none">
+      <div id="cfg-jsonbin-unlocked" style="display:none;margin-top:12px;border-top:1px solid var(--brd);padding-top:12px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px" class="cfg-grid">
           <div>
-            <label style="font-size:10px;font-weight:700;color:var(--ink2);margin-bottom:4px;display:block">Clé API JSONBin.io <a href="https://jsonbin.io" target="_blank" style="color:#D32F2F;font-size:9px">(créer un compte gratuit →)</a></label>
+            <label style="font-size:10px;font-weight:700;color:var(--ink2);margin-bottom:4px;display:block">Clé API JSONBin.io <a href="https://jsonbin.io" target="_blank" style="color:var(--fire);font-size:9px">(créer un compte gratuit →)</a></label>
             <div style="display:flex;gap:6px;align-items:center">
-              <input id="cfg-jsonbin-key" type="password" placeholder="$2a$10$..." oninput="JSONBIN_KEY=this.value;saveJSONBinConfig();updateCfgSyncStatus()" style="flex:1;padding:8px 11px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:12px;font-family:monospace;background:#F8FAFF;color:var(--ink);outline:none">
-              <button type="button" onclick="var i=document.getElementById('cfg-jsonbin-key');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁':'🙈'" style="padding:7px 10px;border:1.5px solid #E2E8F0;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;" title="Afficher/masquer la clé">👁</button>
+              <input id="cfg-jsonbin-key" type="password" placeholder="$2a$10$..." oninput="JSONBIN_KEY=this.value;saveJSONBinConfig();updateCfgSyncStatus()" style="flex:1;padding:8px 11px;border:1.5px solid var(--brd2);border-radius:8px;font-size:12px;font-family:monospace;background:var(--field,#F4F7FB);color:var(--ink);outline:none">
+              <button type="button" onclick="var i=document.getElementById('cfg-jsonbin-key');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁':'🙈'" style="padding:7px 10px;border:1.5px solid var(--brd2);border-radius:8px;background:#fff;cursor:pointer;font-size:14px" title="Afficher/masquer la clé">👁</button>
             </div>
           </div>
           <div>
-            <label style="font-size:10px;font-weight:700;color:var(--ink2);margin-bottom:4px;display:block">Bin ID existant <span style="font-weight:400;color:#6A84A0">(si déjà créé)</span></label>
-            <input id="jsonbin-bin-existing" type="text" placeholder="67abc123def456..." oninput="connectExistingBin(this.value)" style="width:100%;padding:8px 11px;border:1.5px solid #E2E8F0;border-radius:8px;font-size:12px;font-family:monospace;background:#F8FAFF;color:var(--ink);outline:none">
+            <label style="font-size:10px;font-weight:700;color:var(--ink2);margin-bottom:4px;display:block">Bin ID existant <span style="font-weight:400;color:var(--ink3)">(si déjà créé)</span></label>
+            <input id="jsonbin-bin-existing" type="text" placeholder="67abc123def456..." oninput="connectExistingBin(this.value)" style="width:100%;padding:8px 11px;border:1.5px solid var(--brd2);border-radius:8px;font-size:12px;font-family:monospace;background:var(--field,#F4F7FB);color:var(--ink);outline:none">
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="btn btn-red" onclick="initJSONBin()" style="font-size:11px">⚡ Créer un nouveau bin</button>
-          <button onclick="forceSyncAll()" class="btn btn-dark" style="font-size:11px">🔄 Synchroniser maintenant</button>
-          <button onclick="lockAPIConfig()" style="background:none;border:1.5px solid #E2E8F0;border-radius:8px;padding:6px 12px;font-size:11px;cursor:pointer;color:#3A5270">🔒 Verrouiller</button>
-          <div id="cfg-sync-status" style="font-size:10px;color:var(--ink2);margin-left:auto"></div>
+          <button class="btn cfg-btn-fire" onclick="initJSONBin()" style="font-size:11px;padding:8px 13px;border-radius:9px;cursor:pointer">⚡ Créer un nouveau bin</button>
+          <button onclick="forceSyncAll()" class="btn" style="font-size:11px;padding:8px 13px;border-radius:9px;cursor:pointer;background:var(--field,#F4F7FB);color:var(--ink2);border:1px solid var(--brd)">🔄 Synchroniser</button>
+          <button onclick="lockAPIConfig()" style="background:none;border:1.5px solid var(--brd2);border-radius:9px;padding:7px 12px;font-size:11px;cursor:pointer;color:var(--ink2)">🔒 Verrouiller</button>
+          <div id="cfg-sync-status" style="font-size:10px;color:var(--ink3);margin-left:auto"></div>
         </div>
         <div id="cfg-bin-info" style="display:none;margin-top:8px;font-size:10px;background:#F0FDF4;border-radius:7px;padding:7px 12px;color:#166534">
-          ✅ Bin actif : <span id="cfg-bin-id-display" style="font-family:monospace;font-weight:700;color:#D32F2F"></span>
-          · Les QR codes bénévoles sont dynamiques
+          ✅ Bin actif : <span id="cfg-bin-id-display" style="font-family:monospace;font-weight:700;color:var(--fire)"></span> · Les QR codes bénévoles sont dynamiques
         </div>
       </div>
     </div>
 
-    </div>
   </div>
-</div>
+
+  <!-- éléments techniques conservés (cachés) pour ne rien casser -->
+  <div id="gen-status" style="display:none"></div>
+
 </div>
 </div>
 
@@ -4895,8 +4888,26 @@ function _accueilRefresh(){
 }
 window._accueilRefresh=_accueilRefresh;
 
+// ★ CONFIG bento — mini-résumé (jours / zones / bénévoles) sur valeurs réelles.
+function _cfgMiniRefresh(){
+  try{
+    var d1=((document.getElementById('ev-date1')||{}).value||'').trim();
+    var d2=((document.getElementById('ev-date2')||{}).value||'').trim();
+    var jours = (d2 && d2!==d1) ? 2 : 1;
+    // zones : 1 ou 2 selon qu'une 2e zone est renseignée
+    var z2=((document.getElementById('zone2-resp')||{}).value||'').trim() || ((document.getElementById('zone2-desc')||{}).value||'').trim();
+    var zones = z2 ? 2 : 1;
+    var benev = (typeof BENEVOLES!=='undefined' && BENEVOLES) ? BENEVOLES.length : 0;
+    var a=document.getElementById('cfg-mini-jours'); if(a) a.textContent=jours;
+    var b=document.getElementById('cfg-mini-zones'); if(b) b.textContent=zones;
+    var c=document.getElementById('cfg-mini-benev'); if(c) c.textContent=benev;
+  }catch(e){ /* l'onglet config ne doit jamais planter */ }
+}
+window._cfgMiniRefresh=_cfgMiniRefresh;
+
 function show(id,btn){
   if(id==='accueil') setTimeout(_accueilRefresh,0);
+  if(id==='config') setTimeout(_cfgMiniRefresh,0);
   if(id==='sponsors' && typeof loadSponsors==='function'){ setTimeout(loadSponsors,0); }
   // ★ BANDE PASSANTE : quitter l'onglet Classement admin coupe ses listeners Firebase
   //   (sinon ils restaient ouverts et re-téléchargeaient à chaque tap de juge, en arrière-plan).
@@ -5259,6 +5270,7 @@ function reactiveUpdate(){try{
   safeCall(updateHeader,"updateHeader");
   safeCall(renderAccueilView,"renderAccueilView");
   safeCall(_accueilRefresh,"_accueilRefresh");
+  safeCall(_cfgMiniRefresh,"_cfgMiniRefresh");
   safeCall(renderBenView,"renderBenView");
   safeCall(renderJourView,"renderJourView");
   safeCall(updateSlotCounts,"updateSlotCounts");
