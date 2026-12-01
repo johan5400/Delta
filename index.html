@@ -20892,21 +20892,32 @@ function _fmtDateFr(v){
   }catch(e){ return v; }
 }
 // ★ UN SEUL message groupé : infos (date/lieu) + lien planning en ligne (toujours à jour).
-function _groupBodyAll(nomEv, d1, lieu){
+function _groupBodyAll(nomEv, d1, d2, lieu){
   var base=location.href.split('/').slice(0,-1).join('/')+'/';
-  var dFr=_fmtDateFr(d1);
+  var dFr1=_fmtDateFr(d1), dFr2=_fmtDateFr(d2);
+  // ★ Nombre de jours défini dans la config : 2 dates = "ces 2 jours", sinon "cette journée".
+  var deuxJours = !!(d2 && d2!==d1);
+  // Phrase accordée selon 1 jour / 2 jours.
+  var phraseReussite = deuxJours
+    ? 'C\'est grâce à vous que ces 2 jours vont être une réussite, et on a hâte de les vivre à tes côtés.'
+    : 'C\'est grâce à vous que cette journée va être une réussite, et on a hâte de la vivre à tes côtés.';
+  var ligneQuand = deuxJours
+    ? (dFr1 && dFr2 ? '📅 Quand : du ' + dFr1 + ' au ' + dFr2 + '\n' : '')
+    : (dFr1 ? '📅 Quand : ' + dFr1 + '\n' : '');
   return 'Bonjour,\n\n'
-    + 'Merci de participer comme bénévole à ' + nomEv + ' !\n\n'
-    + (dFr ? '📅 Date : ' + dFr + '\n' : '')
-    + (lieu ? '📍 Lieu : ' + lieu + '\n' : '')
-    + (dFr||lieu ? '\n' : '')
-    + '👉 Ton accès juge est en ligne ici :\n'
+    + 'Un immense merci ! 🙌 Sans bénévoles comme toi, ' + nomEv + ' n\'existerait pas. '
+    + phraseReussite + '\n\n'
+    + 'Voici les infos pratiques :\n'
+    + ligneQuand
+    + (lieu ? '📍 Où : ' + lieu + '\n' : '')
+    + '\n'
+    + '👉 Ton accès juge est juste ici :\n'
     + base + 'entry.html' + '\n\n'
-    + 'Ouvre le lien, sélectionne ton nom, et tu verras tes passages et ta zone.\n'
-    + 'Présente-toi à ta zone à l\'horaire indiqué.\n'
-    + 'Les horaires peuvent évoluer — recharge la page pour la dernière version.\n\n'
-    + 'N\'hésite pas à nous contacter pour toute question.\n\n'
-    + 'Merci pour ton engagement, à très bientôt !\n'
+    + 'Ouvre le lien, sélectionne ton nom, et tu verras tes passages et ta zone. '
+    + 'Le jour J, rendez-vous à ...... à la salle, puis présente-toi au head judge.\n\n'
+    + 'La moindre question, le moindre doute ? Écris-nous, on est là. 😊\n\n'
+    + 'Encore merci pour ton temps et ton énergie — on se régale de t\'avoir dans l\'équipe.\n'
+    + 'À très vite ! 💪\n'
     + 'L\'équipe ' + nomEv;
 }
 function _groupSubject(nomEv){ return '[' + nomEv + '] Infos & planning bénévole'; }
@@ -20914,6 +20925,7 @@ function _groupMeta(){
   return {
     nomEv: (document.getElementById('ev-nom')||{}).value || 'BOX CREW',
     d1:   (document.getElementById('ev-date1')||{}).value || '',
+    d2:   (document.getElementById('ev-date2')||{}).value || '',
     lieu: (document.getElementById('ev-lieu')||{}).value || ''
   };
 }
@@ -20924,7 +20936,7 @@ function sendMailAll(){
   var m=_groupMeta();
   var emails = list.map(function(b){ return b.email; }).join(',');
   // Gmail web (cas de Johan) : ouvre la rédaction avec TOUS en BCC + message propre.
-  openGmailGroup(emails, _groupSubject(m.nomEv), _groupBodyAll(m.nomEv, m.d1, m.lieu));
+  openGmailGroup(emails, _groupSubject(m.nomEv), _groupBodyAll(m.nomEv, m.d1, m.d2, m.lieu));
   toast('📧 Gmail ouvert — ' + list.length + ' destinataires en copie cachée', '#1E88E5');
 }
 // Variante « app mail installée » (Apple Mail, Outlook…) via mailto BCC.
@@ -20936,7 +20948,7 @@ function sendMailAllApp(){
   var emails = list.map(function(b){ return b.email; }).join(',');
   var mailto  = 'mailto:?bcc=' + emails
     + '&subject=' + encodeURIComponent(_groupSubject(m.nomEv))
-    + '&body='    + encodeURIComponent(_groupBodyAll(m.nomEv, m.d1, m.lieu));
+    + '&body='    + encodeURIComponent(_groupBodyAll(m.nomEv, m.d1, m.d2, m.lieu));
   if(openMailtoUrl(mailto)) toast('✉️ Appli mail ouverte — ' + list.length + ' destinataires', '#1E88E5');
   else toast('Impossible d’ouvrir l’appli mail', '#D32F2F');
 }
