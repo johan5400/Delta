@@ -1115,13 +1115,7 @@ function checkPassword(){
 
     <!-- OUTILS -->
     <div class="tile span4">
-      <div class="tt"><div class="ti">🛠️</div><div><div class="tx">Outils</div><div class="ts">Sauvegarde &amp; synchronisation</div></div></div>
-      <div class="cfg-tool">
-        <div class="tl"><b>Sauvegarde de la configuration</b><span>Exporte ou restaure toute la compétition</span></div>
-        <button type="button" class="btn cfg-btn-fire" onclick="exportData()" style="font-size:12px;font-weight:800;padding:10px 16px;border-radius:10px;cursor:pointer">💾 Exporter</button>
-        <button type="button" class="btn" onclick="(function(){var i=document.getElementById('cfg-import-file');if(i){i.value='';i.click();}})()" style="font-size:12px;font-weight:800;padding:10px 16px;border-radius:10px;cursor:pointer;background:var(--field,#F4F7FB);color:var(--ink2);border:1px solid var(--brd)">📂 Importer</button>
-        <input id="cfg-import-file" type="file" accept=".json,application/json" style="display:none" onchange="if(confirm('Importer une configuration va REMPLACER la compétition actuelle (catégories, WODs, bénévoles...). Les scores en cours ne sont pas concernés.\n\nContinuer ?')){importData(event);}else{this.value='';}">
-      </div>
+      <div class="tt"><div class="ti">🛠️</div><div><div class="tx">Outils</div><div class="ts">Synchronisation QR codes</div></div></div>
       <div class="cfg-tool">
         <div class="tl"><b>Sync QR codes · JSONBin</b><span>QR dynamiques — les bénévoles voient leur planning en temps réel</span></div>
         <!-- État verrouillé (badge + bouton) : masqué quand on déverrouille -->
