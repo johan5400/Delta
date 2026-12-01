@@ -19302,28 +19302,64 @@ function buildReplacementSuggestions(day){
 // ═══════════════════════════════════════
 // ALERTE RENFORT CONFIG
 // ═══════════════════════════════════════
+// ★ COUVERTURE RÉELLE — on ne calcule rien soi-même : on lit ce que le planning généré
+//   (Générer & Publier) a RÉELLEMENT produit. getCoverageProblems renvoie, par station,
+//   le pire créneau où il manque un juge (c'est le moteur qui gère rotations/pauses/relais).
+//   total trous = somme des manques = le vrai nombre de juges qui manquent.
+function _realCoverage(day){
+  try{
+    if(typeof RESULT==='undefined' || !RESULT) return null;
+    var R = RESULT['day'+day];
+    if(!R || !R.schedule) return null;
+    if(typeof getCoverageProblems!=='function') return null;
+    var stas = (typeof STATIONS!=='undefined' && STATIONS) ? STATIONS.filter(function(s){return (parseInt(s.requis,10)||0)>0;}) : [];
+    var totalStations = stas.length;
+    if(!totalStations) return null;
+    var problems = getCoverageProblems(R, day) || [];
+    var understaffed = problems.length;                 // stations sous-couvertes
+    var missing = problems.reduce(function(a,p){return a+(p.manque||0);}, 0); // juges manquants
+    var stationsOk = totalStations - understaffed;
+    var pct = Math.round(stationsOk/totalStations*100);
+    return { totalStations:totalStations, understaffed:understaffed, stationsOk:stationsOk, missing:missing, pct:pct };
+  }catch(e){ return null; }
+}
+
 function updateConfigRenfortAlert(){
   var el=document.getElementById("config-renfort-alert");
   if(!el)return;
   var rows=[];
+  var hasPlan = (typeof RESULT!=='undefined' && RESULT);
   [1,2].forEach(function(day){
-    var total=BENEVOLES.filter(function(b){return benOnDay(b,day);}).length;
-    var needed=_neededPostes();
-    var pct=needed>0?Math.round(total/needed*100):100;
-    var ok=total>=needed;
-    var col=ok?"#2E7D32":pct>=70?"#E65100":"#C62828";
-    var bg=ok?"#e8f5e9":pct>=70?"#fff3e0":"#ffebee";
+    var rc=_realCoverage(day);
+    var pct,ok,line,detail;
+    if(rc){
+      // ✅ Chiffres RÉELS du planning (pauses/rotations gérées par l'appli)
+      pct = rc.pct;
+      ok = rc.missing===0;
+      line = ok
+        ? rc.totalStations+' postes couverts ✅'
+        : rc.stationsOk+'/'+rc.totalStations+' postes couverts · ⚠ '+rc.missing+' juge'+(rc.missing>1?'s':'')+' manquant'+(rc.missing>1?'s':'');
+      detail = 'd\'après le planning généré (pauses & relais inclus)';
+    }else{
+      // Pas encore de planning → on n'invente pas de besoin, on invite à générer
+      var total=BENEVOLES.filter(function(b){return benOnDay(b,day);}).length;
+      pct=null; ok=null;
+      line = total+' bénévole'+(total>1?'s':'')+' dispo';
+      detail = 'clique « Générer & Publier » pour voir les postes manquants';
+    }
+    var col = (ok===null)?"#1565C0":(ok?"#2E7D32":pct>=70?"#E65100":"#C62828");
+    var bg  = (ok===null)?"#eef4ff":(ok?"#e8f5e9":pct>=70?"#fff3e0":"#ffebee");
     rows.push('<div style="background:'+bg+';border:1px solid '+col+'44;border-radius:8px;padding:10px 12px;margin-bottom:6px">'
-      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:'+(pct===null?'0':'5px')+'">'
       +'<span style="font-weight:800;font-size:11px;color:'+col+'">Jour '+day+'</span>'
-      +'<span style="font-size:11px;color:#555">'+total+' bén. / '+needed+' postes'+(ok?' ✅':' ⚠ manque '+(needed-total))+'</span>'
-      +'<span style="font-weight:900;font-size:12px;color:'+col+'">'+pct+'%</span>'
+      +'<span style="font-size:11px;color:#555;text-align:right;flex:1;margin:0 8px">'+line+'</span>'
+      +(pct===null?'':'<span style="font-weight:900;font-size:12px;color:'+col+'">'+pct+'%</span>')
       +'</div>'
-      +'<div style="height:7px;background:#ddd;border-radius:4px;overflow:hidden">'
-      +'<div style="width:'+Math.min(100,pct)+'%;height:100%;background:'+col+';border-radius:4px;transition:width .4s"></div>'
-      +'</div></div>');
+      +(pct===null?'':'<div style="height:7px;background:#ddd;border-radius:4px;overflow:hidden"><div style="width:'+Math.min(100,pct)+'%;height:100%;background:'+col+';border-radius:4px;transition:width .4s"></div></div>')
+      +'<div style="font-size:9px;color:#8191a8;margin-top:5px">'+detail+'</div>'
+      +'</div>');
   });
-  el.innerHTML='<div style="font-size:10px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">📊 Couverture effectifs</div>'+rows.join("");
+  el.innerHTML='<div style="font-size:10px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">📊 Couverture effectifs'+(hasPlan?' <span style="color:#2E7D32">· réelle</span>':' <span style="color:#8191a8">· à générer</span>')+'</div>'+rows.join("");
 }
 
 // ═══════════════════════════════════════
