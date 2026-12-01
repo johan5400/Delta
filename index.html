@@ -19312,13 +19312,22 @@ function buildReplacementSuggestions(day){
 //   total trous = somme des manques = le vrai nombre de juges qui manquent.
 function _realCoverage(day){
   try{
-    if(typeof RESULT==='undefined' || !RESULT) return null;
-    var R = RESULT['day'+day];
-    if(!R || !R.schedule) return null;
     if(typeof getCoverageProblems!=='function') return null;
     var stas = (typeof STATIONS!=='undefined' && STATIONS) ? STATIONS.filter(function(s){return (parseInt(s.requis,10)||0)>0;}) : [];
     var totalStations = stas.length;
     if(!totalStations) return null;
+    // On lit le planning généré ; s'il n'est pas en mémoire (reload Firebase qui remet
+    // RESULT=null, onglet qui n'a pas gardé le calcul…), on le recalcule à la volée via
+    // le MÊME moteur (computePlanning) pour toujours refléter le vrai besoin.
+    var R = (typeof RESULT!=='undefined' && RESULT) ? RESULT['day'+day] : null;
+    if((!R || !R.schedule) && typeof computePlanning==='function'){
+      // il faut au moins des bénévoles dispo ce jour pour qu'un planning ait un sens
+      var hasBen = (typeof BENEVOLES!=='undefined' && BENEVOLES) && BENEVOLES.some(function(b){return benOnDay(b,day);});
+      if(!hasBen) return null;
+      var _p = computePlanning();
+      R = _p ? _p['day'+day] : null;
+    }
+    if(!R || !R.schedule) return null;
     var problems = getCoverageProblems(R, day) || [];
     var understaffed = problems.length;                 // stations sous-couvertes
     var missing = problems.reduce(function(a,p){return a+(p.manque||0);}, 0); // juges manquants
@@ -19332,9 +19341,10 @@ function updateConfigRenfortAlert(){
   var el=document.getElementById("config-renfort-alert");
   if(!el)return;
   var rows=[];
-  var hasPlan = (typeof RESULT!=='undefined' && RESULT);
+  var anyReal=false;
   [1,2].forEach(function(day){
     var rc=_realCoverage(day);
+    if(rc) anyReal=true;
     var pct,ok,line,detail;
     if(rc){
       // ✅ Chiffres RÉELS du planning (pauses/rotations gérées par l'appli)
@@ -19363,7 +19373,7 @@ function updateConfigRenfortAlert(){
       +'<div style="font-size:9px;color:#8191a8;margin-top:5px">'+detail+'</div>'
       +'</div>');
   });
-  el.innerHTML='<div style="font-size:10px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">📊 Couverture effectifs'+(hasPlan?' <span style="color:#2E7D32">· réelle</span>':' <span style="color:#8191a8">· à générer</span>')+'</div>'+rows.join("");
+  el.innerHTML='<div style="font-size:10px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px">📊 Couverture effectifs'+(anyReal?' <span style="color:#2E7D32">· réelle</span>':' <span style="color:#8191a8">· à générer</span>')+'</div>'+rows.join("");
 }
 
 // ═══════════════════════════════════════
