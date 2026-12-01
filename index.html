@@ -17040,11 +17040,7 @@ function toggleWodField(id, field, checked) {
   renderProgWodsList(); autoSave();
 }
 function p2(n){return String(n).padStart(2,'0');}
-function escHtml(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-// escHtml alias (compatibilité)
-if(typeof escHtml==='undefined'){function escHtml(s){return esc(s);}}
+// escHtml : défini plus bas (une seule version). Doublon + alias morts retirés.
 
 function init(){
   setTimeout(renderPublicQRs, 200);
@@ -19258,8 +19254,6 @@ function esc(s){
     .replace(/>/g,'&gt;')
     .replace(/'/g,'&#39;');  // apostrophes safe en JS string
 }
-// escHtml alias (compatibilité)
-if(typeof escHtml==='undefined'){function escHtml(s){return esc(s);}}
 
 // ═══════════════════════════════════════
 // SUGGESTIONS REMPLACEMENT

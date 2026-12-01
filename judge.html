@@ -1657,14 +1657,7 @@ function wodToScenario(wod){
     stephAddReps: !!wod.stephAddReps // ★ AMRAP STEPH : score final = reps comptées + cals du bike
   };
 }
-function canFinalizeNow(){
-  if(done) return false;
-  if(judgeIsPostHeatEntryOpen()) return true;
-  var fmt=(SC&&SC.fmt)||'amrap';
-  var timeCapped=(fmt==='amrap'||fmt==='amrapsteph'||fmt==='tabata');
-  if(timeCapped) return HEAT_STATUS==='timecap' || HEAT_STATUS==='done';
-  return HEAT_STATUS==='live' || HEAT_STATUS==='timecap';
-}
+// (canFinalizeNow est défini plus bas, section Navigation — doublon identique retiré)
 function setCtlDisabled(el, disabled){
   if(!el) return;
   if('disabled' in el) el.disabled=!!disabled;
