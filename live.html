@@ -2988,7 +2988,7 @@ function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
         +'<div class="rk'+(i<3?' r'+(i+1):'')+(_isFinal?' final':' dyn')+'">'+_rkBadge+'</div>'
         +'<div class="tcol">'
           +'<div class="tn">'
-            +((st==='live'||st==='pre')&&e.ln?'<span class="lane-badge">L'+(String(e.ln).replace(/\D/g,'')||e.ln)+'</span>':'')
+            +((st==='live'||st==='pre'||st==='pending')&&e.ln?'<span class="lane-badge">L'+(String(e.ln).replace(/\D/g,'')||e.ln)+'</span>':'')
             +esc(e.team)
             +(isCatLeader?'<span class="leader-badge">LEADER</span>':'')
           +'</div>'
