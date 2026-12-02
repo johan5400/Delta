@@ -2547,6 +2547,15 @@ function gapText(row,lead,w,st){
       }catch(e){}
     }
   }
+  // ★ AMRAP STEPH (Bike N Run) : pendant la course, le classement se fait sur les REPS
+  //   (shuttle + SU). Le bike (cals) ne s'ajoute qu'à la FIN. Donc tant qu'au moins une
+  //   équipe n'a pas validé (course en cours), on compare en reps — sinon on affichait
+  //   « ÉGALITÉ » parce que tout le monde était à 0 cal de bike, en ignorant les reps.
+  var _isStephAdd = String((w.wodFormat)||'').toLowerCase()==='amrapsteph';
+  if(_isStephAdd && (st==='live' || !row.ok || !lead.ok)){
+    var _sdr=Math.max(0,liveReps(lead.sc)-liveReps(row.sc));
+    return _sdr>0?('- '+_sdr+' reps'):'ÉGALITÉ';
+  }
   // ★ ERGO/DISTANCE en direct : l'écart entre équipes est en mètres/cals, pas en reps.
   if(jm==='ergo'||sf==='dist'||sf==='cal'){
     var _lgv=parseFloat((lead.sc&&(lead.sc.dist||lead.sc.ergoVal||lead.sc.distance))||0)||0;
@@ -2805,10 +2814,17 @@ function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
       var _isDeathByLive = _fmt==='deathby';
       var _isCleanLadderLive = _fmt==='cleanladder';
       var _isAmrapStephLive = _fmt==='amrapsteph';
-      if(_isDeathByLive || _isCleanLadderLive || _isAmrapStephLive){
-        // ★ DEATH BY / CLEAN LADDER / AMRAP STEPH (demande chef) : PAS de « Tour X/N » sur la
-        //   ligne équipe. Le n° de tour reste affiché à côté du CHRONO PRINCIPAL (niveau zone).
-        //   Ici, en bout de ligne, on ne garde que le score (reps/kg/cals selon le WOD).
+      if(_isAmrapStephLive){
+        // ★ AMRAP STEPH « patate » (Bike N Run) : c'est un AMRAP qui boucle jusqu'au cap.
+        //   Le juge ENVOIE le tour courant (currentRound, incrémenté à chaque boucle via
+        //   amrapLoop → lu dans _cRound). On l'affiche « Tour X » (sans /total, AMRAP illimité),
+        //   seulement en course et au moins au 1er tour.
+        if(st==='live' && _cRound>=1){
+          _roundHtml='<div style="font-size:.6em;color:#4ADE80;font-family:var(--fm);font-weight:900;letter-spacing:.5px;margin-top:3px;line-height:1;text-shadow:0 0 10px rgba(74,222,128,.4)">Tour '+_cRound+'</div>';
+        } else { _roundHtml=''; }
+      } else if(_isDeathByLive || _isCleanLadderLive){
+        // ★ DEATH BY / CLEAN LADDER (demande chef) : PAS de « Tour X/N » sur la ligne équipe.
+        //   Le n° de tour reste affiché à côté du CHRONO PRINCIPAL (niveau zone).
         _roundHtml='';
       } else {
       var _showRound = !_isEmomTeam && ((_totalRounds>1) || _isRounds || (_isAmrap && _cRound>=1));
@@ -2947,8 +2963,11 @@ function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
           //     pour que la ligne bouge dès la 1re rep, avant même le bike.
           //   - Ski+snatch (EMOM) → distance SEULE, jamais de reps affichées.
           if(_fmtErg!=='emom'){
-            var _lr=parseInt((lead.sc&&(lead.sc.ok?lead.sc.reps:lead.sc.roundReps))||0,10)||0;
-            var _mr=parseInt((sc.ok?sc.reps:sc.roundReps)||0,10)||0;
+            // ★ FIX AMRAP STEPH (Bike N Run) : avant le bike, départager par le nombre de REPS
+            //   réellement comptées (shuttle + SU). On lit stephReps en priorité (reps pures,
+            //   hors cals), sinon reps. roundReps (champ EMOM) valait 0 ici → « = » à tort.
+            var _lr=parseInt((lead.sc&&(lead.sc.stephReps!=null?lead.sc.stephReps:(lead.sc.ok?lead.sc.reps:(lead.sc.roundReps||lead.sc.reps))))||0,10)||0;
+            var _mr=parseInt((sc.stephReps!=null?sc.stephReps:(sc.ok?sc.reps:(sc.roundReps||sc.reps)))||0,10)||0;
             var _rd=_lr-_mr;
             if(_rd>0){ repGap='- '+_rd+' rep'+(_rd>1?'s':''); gapCls='gap'; }
             else { repGap=(_lgv>0||_lr>0)?'=':''; gapCls='lead'; }
@@ -3001,20 +3020,9 @@ function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
     // LIGNE 3 :       | chips mouvements       |
     // ★ Plus de badge texte « LEADER » : le 1er est déjà clairement marqué par le cadre
     //   vert (.tc.lead) + sa bordure. Évite le doublon cadre vert + « LEADER » + couronne.
-    // ★ RETARD AU 1er (demande chef) — réactivé : chaque équipe montre son « − X reps »
-    //   (ou écart en cals/kg/temps selon le format) sur le 1er de SON groupe. Le leader
-    //   du groupe n'affiche rien. gapText() gère déjà tous les formats.
+    // ★ RETARD AU 1er : affiché À DROITE, sous le nombre de reps en cours (voir repGap /
+    //   gapCls plus bas, bloc .gap-badge). Plus de badge sous le nom à gauche.
     var gapBadge='';
-    try{
-      var _gLead=_grpLead[e._catGroup||'__main__']||lead;
-      if(_gLead && _gLead!==e){
-        var _gTxt=gapText(e,_gLead,w,st);
-        if(_gTxt && _gTxt!=='LEADER'){
-          var _gCls = (_gTxt==='ÉGALITÉ') ? 'mini' : 'mini gap';
-          gapBadge='<span class="'+_gCls+'">'+_gTxt+'</span>';
-        }
-      }
-    }catch(e2){ gapBadge=''; }
     // ★ ETA supprimé de l'affichage
     // ★ Médailles UNIQUEMENT quand le heat est terminé (classement figé).
     //   Pendant live/pre/timecap : classement dynamique → on garde un chiffre lisible.
@@ -3040,7 +3048,7 @@ function renderRankCards(rows,w,st,showLiveChips,h,catId,catLeader){
             var tbStr=tbs.map(function(t,i){return (tbs.length>1?'TB'+(i+1)+' ':'')+fmt(t);}).join(' · ');
             return '<div style="font-size:.55em;color:#FF8A00;font-family:var(--fm);font-weight:900;letter-spacing:.5px;margin-top:2px;line-height:1;text-shadow:0 0 8px rgba(255,138,0,.4)">🎯 '+tbStr+'</div>';
           })()
-          +((repGap&&gapCls==='gap')?'<div class="gap-badge gap" style="font-size:1.18em;color:rgba(255,140,0,.98);font-family:var(--fm);text-align:right;font-weight:900;margin-top:3px;letter-spacing:.5px">'+repGap+'</div>':'')
+          +((repGap&&gapCls==='gap')?'<div class="gap-badge gap" style="font-size:.62em;color:rgba(255,140,0,.98);font-family:var(--fm);text-align:right;font-weight:900;margin-top:3px;letter-spacing:.5px;line-height:1">'+repGap+'</div>':'')
         +'</div>'
       +'</div>'
       +chipsHtml
