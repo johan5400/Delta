@@ -943,7 +943,7 @@ body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-fami
 
 <div class="topbar">
   <div class="brand">
-    <img class="brand-ico" src="./assets/boxcrew-mark-glow.png" alt="BOX CREW">
+    <img class="brand-ico" src="./assets/boxcrew-mark-glow-dark.png" alt="BOX CREW">
     <span class="brand-lbl" id="hdr-ev-name">FOC 2026</span>
   </div>
   <div class="live-badge">LIVE</div>
@@ -970,7 +970,7 @@ body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-fami
 <div id="morning-cd">
   <div class="mcd-stage" id="mcd-stage">
     <canvas id="mcd-canvas" aria-hidden="true"></canvas>
-    <img id="mcd-reveal" src="./assets/boxcrew-logo-glow.png" alt="BOX CREW">
+    <img id="mcd-reveal" src="./assets/boxcrew-logo-glow-dark.png" alt="BOX CREW">
   </div>
   <div class="mcd-lbl">⏳ DÉBUT DE JOURNÉE</div>
   <div class="mcd-val" id="mcd-val">1:00</div>
@@ -4391,7 +4391,7 @@ if(db){
   // ════════════════════════════════════════════════════════════════════════
   window._mcdProg = 0; // progression 0→1 partagée, mise à jour par setReveal()
   var mcdParticles = (function(){
-    var DEFAULT_LOGO_SRC = './assets/boxcrew-logo-glow.png';
+    var DEFAULT_LOGO_SRC = './assets/boxcrew-logo-glow-dark.png';
     var LOGO_SRC = DEFAULT_LOGO_SRC; // source active (par défaut BOX CREW ; peut devenir un dataURL custom)
     var MAX_PARTICLES = 3800;   // densité équilibrée (fluide sans fourmillement)
     var cv=null, ctx=null, revealImg=null, stage=null;
