@@ -2466,9 +2466,43 @@ function forceLaunch(zone){
 
 function toggleAuto(){AUTO=!AUTO;}
 function openUrgence(){g('urgenceBanner').classList.add('show');}
+// ★ SAUVEGARDE AUTO (déclenchée par l'arrêt d'urgence, sans rien demander).
+//   Lit toute la base une fois et télécharge un JSON daté. Filet de sécurité :
+//   si on gèle à cause d'un souci, les données sont figées sur un fichier.
+//   p2 : padding 2 chiffres (défini localement pour ne dépendre de rien).
+function _tkAutoBackup(reason){
+  try{
+    if(!db){ return; }
+    toast('⏳ Sauvegarde auto de la base…','#4DA6FF',3000);
+    dbRef('/').once('value').then(function(snap){
+      try{
+        var data=snap.val()||{};
+        var json=JSON.stringify(data,null,2);
+        var blob=new Blob([json],{type:'application/json'});
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(blob);
+        var d=new Date();
+        var p2=function(n){ return (n<10?'0':'')+n; };
+        var tag=(reason||'auto');
+        a.download='foc-2026-URGENCE_'+tag+'_'+d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'_'+p2(d.getHours())+p2(d.getMinutes())+p2(d.getSeconds())+'.json';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 1500);
+        var ko=Math.round(json.length/1024);
+        toast('✅ Sauvegarde auto téléchargée ('+ko+' Ko)','#00E5A0',5000);
+        try{ tkLog('BACKUP','Sauvegarde auto (urgence) — '+ko+' Ko','ok'); }catch(e){}
+      }catch(e){ toast('⚠ Sauvegarde auto : '+(e&&e.message?e.message:e),'#FFB020',5000); }
+    }).catch(function(e){
+      toast('⚠ Sauvegarde auto impossible : '+(e&&e.message?e.message:e),'#FFB020',6000);
+    });
+  }catch(e){}
+}
+
 function applyUrgence(){
-  if(!confirm('🚨 GELER LA COMPETITION ?\n\nTous les ecrans (juges, live, speaker) passent en pause et un message est diffuse a tous.')) return;
-  [1,2].forEach(function(z){ _wkTimer.clear(zoneState[z].jtIv); var subEl=g('z'+z+'StatusSub'); if(subEl&&(subEl.textContent||'').indexOf('Forçage')!==-1)subEl.textContent=''; }); dbRef('system/urgence').set({active:true,ts:Date.now(),delay:0,resumeMode:'resume_exact',token:'foc2026zk'}); dbRef('system/broadcast').set({target:'all',message:'Compétition suspendue. Attendre les consignes du Timekeeper.',ts:Date.now(),source:'tkx',token:'foc2026zk'});}
+  if(!confirm('🚨 GELER LA COMPETITION ?\n\nTous les ecrans (juges, live, speaker) passent en pause et un message est diffuse a tous.\n\nUne sauvegarde de la base sera telechargee automatiquement.')) return;
+  [1,2].forEach(function(z){ _wkTimer.clear(zoneState[z].jtIv); var subEl=g('z'+z+'StatusSub'); if(subEl&&(subEl.textContent||'').indexOf('Forçage')!==-1)subEl.textContent=''; }); dbRef('system/urgence').set({active:true,ts:Date.now(),delay:0,resumeMode:'resume_exact',token:'foc2026zk'}); dbRef('system/broadcast').set({target:'all',message:'Compétition suspendue. Attendre les consignes du Timekeeper.',ts:Date.now(),source:'tkx',token:'foc2026zk'});
+  // ★ Filet de sécurité : sauvegarde automatique de la base (sans confirmation).
+  _tkAutoBackup('gel');
+}
 function resumeUrgence(){
   // ★ GEL REEL DU CHRONO : tous les ecrans calculent le temps ecoule depuis
   //   heats/{id}/startTimestamp -> on decale le depart des heats LIVE du temps
